@@ -18,14 +18,14 @@ widget "model availability" {
       tileTitle: "MODELS"
       tileCode: "MODEL STATUS"
       openScreen: "SCREEN ›"
-      proxy: "PROXY"
-      proxyOk: "PROXY OK"
-      proxyOff: "PROXY OFF"
-      proxyStarting: "PROXY STARTING…"
+      proxy: "CHECK"
+      proxyOk: "CHECK IDLE"
+      proxyOff: "CHECK OFF"
+      proxyStarting: "CHECKING…"
       gateway: "GATEWAY"
       online: "ONLINE"
       offline: "OFFLINE"
-      linuxPort: "LINUX :18765"
+      linuxPort: "LOOPBACK // ONE-SHOT"
       tlsPinned: "TLS // PINNED"
       slot: n => "Slot ${n}"
       urlNotSet: "URL not set"
@@ -46,7 +46,7 @@ widget "model availability" {
       save: "SAVE"
       cancel: "CANCEL"
       removeKey: "REMOVE KEY FROM PHONE"
-      settingsNote: "Settings and the slot name stay on the phone; the key is encrypted and goes only to the local proxy. An empty key is allowed when the provider does not require one."
+      settingsNote: "Settings and the slot name stay on the phone; the key is encrypted and goes only to the one-shot check helper while a check runs. An empty key is allowed when the provider does not require one."
       notConfiguredBanner: "This slot is not set up. Press SET UP, enter a name and the provider's Base URL (an OpenAI-compatible API, for example https://api.example.com/v1)."
       notConfiguredLine: "Base URL not set · configure this slot"
       check: "CHECK"
@@ -143,16 +143,17 @@ widget "model availability" {
       checkErrEmpty: "The provider returned an empty model list."
       checkErrList: "The provider did not return the model list (HTTP or response error)."
       checkErrGeneric: "Provider check failed."
+      checkErrHelper: "Could not start or reach the local check helper — make sure Linux is running, then retry."
       postDescBase: "Check the Base URL in the slot settings: it must be an address like https://api.example.com/v1."
-      postDescSlot: "Update the widget or restart the proxy: this slot is not supported."
-      postDescProxy: "Could not reach the local proxy in Linux. Check that Linux is running and retry."
-      postErrNoProxy: "local proxy is not responding"
+      postDescSlot: "Update the widget: this slot is not supported."
+      postDescProxy: "Could not reach the widget's local check helper. Check that Linux is running and retry."
+      postErrNoProxy: "local check helper is not responding"
       errCopy: (name, err, desc) => "${name} — check failed:\n${err}" + (desc != "" ? "\nExplanation: ${desc}" : "")
-      postCopy: (name, err, desc) => "${name} — local proxy request failed:\n${err}" + (desc != "" ? "\nExplanation: ${desc}" : "")
+      postCopy: (name, err, desc) => "${name} — local check request failed:\n${err}" + (desc != "" ? "\nExplanation: ${desc}" : "")
       reportTitle: name => "${name} — error report"
       providerErrLine: err => "Provider error: ${err}"
       explanationLine: desc => "Explanation: ${desc}"
-      proxyErrLine: err => "Proxy: ${err}"
+      proxyErrLine: err => "Check request: ${err}"
       modelErrorsIntro: list => "Model errors:\n${list}"
       noAnswer: "no answer"
       httpCode: code => "HTTP ${code}"
@@ -182,14 +183,14 @@ widget "model availability" {
       tileTitle: "МОДЕЛИ"
       tileCode: "MODEL STATUS"
       openScreen: "ЭКРАН ›"
-      proxy: "PROXY"
-      proxyOk: "PROXY OK"
-      proxyOff: "PROXY OFF"
-      proxyStarting: "ПРОКСИ ЗАПУСКАЕТСЯ…"
+      proxy: "ПРОВЕРКА"
+      proxyOk: "ПРОВЕРКА IDLE"
+      proxyOff: "ПРОВЕРКА OFF"
+      proxyStarting: "ПРОВЕРКА…"
       gateway: "GATEWAY"
       online: "ONLINE"
       offline: "OFFLINE"
-      linuxPort: "LINUX :18765"
+      linuxPort: "LOOPBACK // РАЗОВО"
       tlsPinned: "TLS // PINNED"
       slot: n => "Слот ${n}"
       urlNotSet: "URL не задан"
@@ -210,7 +211,7 @@ widget "model availability" {
       save: "СОХРАНИТЬ"
       cancel: "ОТМЕНА"
       removeKey: "УДАЛИТЬ КЛЮЧ С ТЕЛЕФОНА"
-      settingsNote: "Настройки и название хранятся на телефоне; ключ — зашифрованным и уходит только на локальный прокси. Пустой ключ допустим, если провайдер его не требует."
+      settingsNote: "Настройки и название хранятся на телефоне; ключ — зашифрованным и передаётся только одноразовому помощнику проверки, пока она идёт. Пустой ключ допустим, если провайдер его не требует."
       notConfiguredBanner: "Слот не настроен. Нажмите «НАСТРОИТЬ», укажите название и Base URL провайдера (OpenAI-совместимый API, например https://api.example.com/v1)."
       notConfiguredLine: "Base URL не задан · настройте слот"
       check: "ПРОВЕРИТЬ"
@@ -307,16 +308,17 @@ widget "model availability" {
       checkErrEmpty: "Провайдер вернул пустой список моделей."
       checkErrList: "Провайдер не отдал список моделей (ошибка HTTP или ответа)."
       checkErrGeneric: "Ошибка проверки провайдера."
+      checkErrHelper: "Не удалось запустить или достичь локального помощника проверки — проверьте, что Linux запущен, и повторите."
       postDescBase: "Проверьте Base URL в настройках слота: нужен адрес вида https://api.example.com/v1."
-      postDescSlot: "Обновите виджет или перезапустите прокси: слот не поддерживается."
-      postDescProxy: "Не удалось связаться с локальным прокси в Linux. Проверьте, что Linux запущен, и повторите."
-      postErrNoProxy: "локальный прокси не отвечает"
+      postDescSlot: "Обновите виджет: слот не поддерживается."
+      postDescProxy: "Не удалось связаться с локальным помощником проверки. Проверьте, что Linux запущен, и повторите."
+      postErrNoProxy: "локальный помощник проверки не отвечает"
       errCopy: (name, err, desc) => "${name} — ошибка проверки:\n${err}" + (desc != "" ? "\nПояснение: ${desc}" : "")
-      postCopy: (name, err, desc) => "${name} — ошибка запроса к локальному прокси:\n${err}" + (desc != "" ? "\nПояснение: ${desc}" : "")
+      postCopy: (name, err, desc) => "${name} — ошибка запроса к помощнику проверки:\n${err}" + (desc != "" ? "\nПояснение: ${desc}" : "")
       reportTitle: name => "${name} — отчёт об ошибках"
       providerErrLine: err => "Ошибка провайдера: ${err}"
       explanationLine: desc => "Пояснение: ${desc}"
-      proxyErrLine: err => "Прокси: ${err}"
+      proxyErrLine: err => "Запрос проверки: ${err}"
       modelErrorsIntro: list => "Ошибки моделей:\n${list}"
       noAnswer: "нет ответа"
       httpCode: code => "HTTP ${code}"
@@ -340,17 +342,17 @@ widget "model availability" {
     }
   }
 
-  // Three fully configurable OpenAI-compatible providers, checked through the
-  // embedded local proxy that the watchdog below keeps in
-  // ~/.cache/omalauncher-model-status-proxy (no files are needed beside this
+  // Three fully configurable OpenAI-compatible providers, checked by a plain
+  // one-shot command started from this widget (no files are needed beside this
   // widget). Each slot has its own label, Base URL, optional API key and
-  // concurrency; the proxy probes GET <base>/models and a tiny streamed
+  // concurrency; the command probes GET <base>/models and a tiny streamed
   // completion per model, writing ~/.cache/omalauncher-model-status-p<slot>.json
-  // read below with `file`, so the tile updates per model.
+  // read below with `file`, so the tile updates per model. It accepts the
+  // check request on a loopback socket pinned by this widget, then exits.
   //
-  // Keys live only in secret states on the phone and travel only to the local
-  // proxy over the pinned TLS connection. A provider that needs no key can be
-  // used with an empty key field.
+  // Keys live only in secret states on the phone and travel only to that
+  // one-shot helper over the pinned TLS connection. A provider that needs no
+  // key can be used with an empty key field.
   state key1 = null secret
   state key2 = null secret
   state key3 = null secret
@@ -382,6 +384,17 @@ widget "model availability" {
   state req1 = null
   state req2 = null
   state req3 = null
+  // One-shot check tickets: 0 means no check requested. seqN only grows so a
+  // stale completion can never clear a newer ticket.
+  state job1 = 0
+  state job2 = 0
+  state job3 = 0
+  state seq1 = 0 persist
+  state seq2 = 0 persist
+  state seq3 = 0 persist
+  state mode1 = 0
+  state mode2 = 0
+  state mode3 = 0
   // Successful full-probe percentages, oldest first, kept across restarts.
   state history1 = [] persist
   state history2 = [] persist
@@ -390,161 +403,78 @@ widget "model availability" {
   state historyAt2 = 0 persist
   state historyAt3 = 0 persist
 
-  // The watchdog keeps the proxy alive and echoes ok only while /health
-  // answers; no stream source is held open, so the tile never waits on it.
-  // Both scripts are embedded: the store copy needs no files beside it.
-  let proxyWatchdogScript = """
-import json
-import os
-import signal
-import ssl
-import subprocess
-import sys
-import time
-import urllib.request
-from pathlib import Path
+  let postBase1 = trim(base1)
+  let postBase2 = trim(base2)
+  let postBase3 = trim(base3)
+  let postName1 = trim(label1) == "" ? str.slot(1) : trim(label1)
+  let postName2 = trim(label2) == "" ? str.slot(2) : trim(label2)
+  let postName3 = trim(label3) == "" ? str.slot(3) : trim(label3)
 
-BASE = Path.home() / ".cache" / "omalauncher-model-status-proxy"
-PROXY = BASE / "proxy.py"
-LOG = BASE / "proxy.log"
-URL = "https://127.0.0.1:18765/health"
-CTX = ssl._create_unverified_context()
-
-
-def health():
-    try:
-        with urllib.request.urlopen(URL, context=CTX, timeout=0.7) as resp:
-            if resp.status != 200:
-                return None
-            data = json.loads(resp.read().decode("utf-8", "replace"))
-            return data if isinstance(data, dict) and data.get("ok") is True else None
-    except Exception:
-        return None
-
-
-def stop_old(info):
-    pid = info.get("pid") if isinstance(info, dict) else None
-    if not isinstance(pid, int) or pid <= 1:
-        return
-    try:
-        cmdline = Path("/proc/%d/cmdline" % pid).read_bytes()
-        if str(PROXY).encode() not in cmdline and b"proxy.py" not in cmdline:
-            return
-        os.kill(pid, signal.SIGTERM)
-        for _ in range(25):
-            if health() is None:
-                return
-            time.sleep(0.1)
-    except Exception:
-        return
-
-
-def main():
-    source = sys.argv[1].lstrip("\n")
-    data = source.encode("utf-8")
-    BASE.mkdir(mode=0o700, parents=True, exist_ok=True)
-    try:
-        old = PROXY.read_bytes()
-    except OSError:
-        old = None
-    info = health()
-    if old != data:
-        if info is not None:
-            stop_old(info)
-            info = health()
-        if info is not None:
-            print("ok")
-            return 0
-        tmp = BASE / "proxy.py.tmp"
-        tmp.write_bytes(data)
-        os.replace(tmp, PROXY)
-        try:
-            os.chmod(PROXY, 0o600)
-        except OSError:
-            pass
-    elif info is not None:
-        print("ok")
-        return 0
-    log = open(LOG, "ab")
-    try:
-        subprocess.Popen(
-            [sys.executable, "-I", str(PROXY)],
-            stdin=subprocess.DEVNULL,
-            stdout=log,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-            close_fds=True,
-        )
-    finally:
-        log.close()
-    for _ in range(40):
-        if health() is not None:
-            print("ok")
-            return 0
-        time.sleep(0.1)
-    sys.stderr.write("proxy did not answer on 127.0.0.1:18765; see " + str(LOG) + "\n")
-    return 1
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
-"""
-  let proxySource = """
+  // The check runs as a plain one-shot command started by the widget: it
+  // accepts one check request on a loopback socket pinned by the widget,
+  // probes the provider, writes p1.json..p3.json and exits. Nothing stays
+  // running between checks and no port is left listening.
+  let probeScript = """
 #!/usr/bin/env python3
-'''Local proxy for the model-status widget.
+'''One-shot local check for the model-status widget.
 
 The widget configures up to three OpenAI-compatible providers (slots p1..p3)
-with their own Base URL, label and optional API key. Each probe request sends
-the slot, Base URL and optional key header to this local HTTPS proxy on
-127.0.0.1:18765 (the widget pins its certificate). Nothing about a provider is
-hardcoded here. The proxy makes its own localhost certificate on first start
-and writes its SHA-256 pin next to it, so no private key ships in the widget.
+with their own Base URL, label and optional API key. Tapping CHECK/LIST starts
+this script as a plain command. It opens a loopback-only HTTPS socket for the
+single request from the widget (the widget pins its certificate), probes the
+provider, writes ~/.cache/omalauncher-model-status-<slot>.json and exits.
+Nothing stays listening after the check finishes.
 
-The proxy probes a provider's whole model list itself: GET <base>/models, then
-one tiny streamed completion per model, a few at a time, writing every result
-to ~/.cache/omalauncher-model-status-<slot>.json, which the widget reads with
-`file`, so the tile updates per model.
+The script also accepts `--stop <slot> <ticket>`: that terminates a helper
+running for the same slot, writes the stopped state and exits.
 
 Keys come only from the request's Authorization header (the widget's secret).
-Nothing is logged but the HTTP request line and probe progress; Authorization
-is never written anywhere.
+Nothing is logged; Authorization is never written anywhere.
 '''
+import fcntl
 import hashlib
+import hmac
 import http.client
 import ipaddress
 import json
 import os
+import queue
+import secrets
+import signal
 import socket
 import ssl
 import subprocess
 import sys
 import threading
 import time
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, urlsplit
 
+MARKER = "OMALAUNCHER_MODEL_STATUS_ONESHOT_V1"
 HOST = "127.0.0.1"
-PORT = 18765
-BASE = os.path.join(os.path.expanduser("~"), ".cache", "omalauncher-model-status-proxy")
-CERT = os.path.join(BASE, "cert.pem")
-KEY = os.path.join(BASE, "key.pem")
-PIN_FILE = os.path.join(BASE, "pin.json")
+PORTS = {"p1": 18766, "p2": 18767, "p3": 18768}
+BASE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "omalauncher-model-status")
+CERT = os.path.join(BASE_DIR, "cert.pem")
+KEY = os.path.join(BASE_DIR, "key.pem")
 STATE_DIR = os.path.join(os.path.expanduser("~"), ".cache")
 LIST_TIMEOUT = 45
 PROBE_TIMEOUT = float(os.environ.get("PROBE_TIMEOUT", "75"))
 PROBE_CONCURRENCY = max(1, min(16, int(os.environ.get("PROBE_CONCURRENCY", "8"))))
+HANDSHAKE_TIMEOUT = 7.0
 MAX_MSG = 220
 MAX_LABEL = 64
-USER_AGENT = "omalauncher-model-status-proxy/3.0"
-PROXY_VERSION = "1.0"
+USER_AGENT = "omalauncher-model-status-helper/4.0"
 
 # Fixed state slots; the widget configures what each one points at.
 SLOTS = ("p1", "p2", "p3")
 
-_lock = threading.RLock()
-_jobs = {}
 SSL_CONTEXT = ssl.create_default_context()
+ACTIVE_STATE = None
+ACTIVE_PROVIDER = None
+
+
+class StopNow(BaseException):
+    pass
 
 
 # ---------------------------------------------------------------- auth
@@ -779,20 +709,145 @@ def load_state(provider):
         return {}
 
 
-def write_state(provider, job_id, obj, force=False):
-    '''Write the state file atomically; skipped once another job owns it.'''
-    with _lock:
-        if not force:
-            current = _jobs.get(provider)
-            if not current or current["id"] != job_id:
-                return False
-        os.makedirs(STATE_DIR, exist_ok=True)
-        path = state_file(provider)
-        tmp = path + ".tmp." + str(os.getpid()) + "." + str(threading.get_ident())
-        with open(tmp, "w", encoding="utf-8") as statef:
-            json.dump(obj, statef, ensure_ascii=False, separators=(",", ":"))
+def write_json_atomic(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp." + str(os.getpid()) + "." + str(threading.get_ident())
+    try:
+        with open(tmp, "w", encoding="utf-8") as out:
+            json.dump(obj, out, ensure_ascii=False, separators=(",", ":"))
         os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def write_state(provider, obj):
+    '''Write the slot state file atomically; the widget reads it with `file`.'''
+    write_json_atomic(state_file(provider), obj)
+
+
+def read_json_file(path):
+    try:
+        with open(path, encoding="utf-8") as inf:
+            obj = json.load(inf)
+        return obj if isinstance(obj, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def remove_file(path):
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
+
+
+def base_file(prefix, provider):
+    return os.path.join(BASE_DIR, prefix + "-" + provider + ".json")
+
+
+def offer_file(provider):
+    return base_file("offer", provider)
+
+
+def pid_file(provider):
+    return base_file("pid", provider)
+
+
+def cancel_file(provider):
+    return base_file("cancel", provider)
+
+
+def helper_matches(pid, provider, ticket=None):
+    try:
+        raw = open("/proc/" + str(pid) + "/cmdline", "rb").read()
+    except OSError:
+        return False
+    if MARKER.encode("utf-8") not in raw:
+        return False
+    parts = raw.split(b"\x00")
+    want = provider.encode("utf-8")
+    try:
+        idx = parts.index(want)
+    except ValueError:
+        return False
+    if ticket is not None:
+        if idx + 1 >= len(parts) or parts[idx + 1] != str(ticket).encode("utf-8"):
+            return False
+    return True
+
+
+def helper_alive(provider):
+    info = read_json_file(pid_file(provider))
+    pid = info.get("pid")
+    ticket = info.get("ticket")
+    return isinstance(pid, int) and pid > 1 and helper_matches(pid, provider, ticket)
+
+
+def terminate_helper(provider, ticket=None):
+    info = read_json_file(pid_file(provider))
+    pid = info.get("pid")
+    file_ticket = info.get("ticket")
+    if not isinstance(pid, int) or pid <= 1:
+        return False
+    if ticket not in (None, 0) and file_ticket != ticket:
+        return False
+    if not helper_matches(pid, provider, file_ticket):
+        return False
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except OSError:
+        pass
+    for _ in range(30):
+        if not helper_matches(pid, provider, file_ticket):
+            break
+        time.sleep(0.05)
+    else:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+        time.sleep(0.05)
+    if read_json_file(pid_file(provider)).get("pid") == pid:
+        remove_file(pid_file(provider))
+        remove_file(offer_file(provider))
+    return True
+
+
+def cancel_requested(provider, ticket):
+    return read_json_file(cancel_file(provider)).get("ticket") == ticket
+
+
+def consume_cancel(provider, ticket):
+    if cancel_requested(provider, ticket):
+        remove_file(cancel_file(provider))
         return True
+    return False
+
+
+def write_error_state(provider, base_raw, message):
+    old = load_state(provider)
+    raw = base_raw.strip() if isinstance(base_raw, str) else ""
+    same = raw != "" and old.get("base_url") == raw
+    now = int(time.time())
+    state = {
+        "provider": provider,
+        "label": old.get("label") if same and old.get("label") else "Provider",
+        "base_url": raw or None,
+        "state": "error",
+        "phase": old.get("phase") if same and old.get("phase") else "idle",
+        "started": now,
+        "finished": now,
+        "ts": old.get("ts") if same else None,
+        "models": old.get("models") if same and isinstance(old.get("models"), list) else [],
+        "results": old.get("results") if same and isinstance(old.get("results"), dict) else {},
+        "message": short(message),
+        "key_source": "none",
+    }
+    write_state(provider, state)
 
 
 def fresh_state(provider):
@@ -897,7 +952,6 @@ def probe_model(cfg, provider, model, auth, timeout, gate):
             break
         if status == 429 and attempt < 4:
             gate.pause(retry or 10)
-            print("429 " + provider + " retry=" + str(retry), flush=True)
             continue
         break
     # Some upstreams reject streaming for a model; ask without it once.
@@ -977,65 +1031,74 @@ def probe_model(cfg, provider, model, auth, timeout, gate):
     return result
 
 
-def probe_all(provider, job_id, cancel, auth, cfg, state, ids):
+def probe_all(provider, auth, cfg, state, ids):
     results = {}
     fatal = None
-    stop = False
     state["results"] = results
-    queue = iter(ids)
+    models = iter(ids)
+    q = queue.Queue()
     workers = min(cfg["concurrency"], max(1, len(ids)))
     gate = RateGate()
-    pool = ThreadPoolExecutor(max_workers=workers)
-    pending = set()
+    active = 0
 
-    def submit_next():
+    def worker(model):
         try:
-            model = next(queue)
+            result = probe_model(cfg, provider, model, auth, PROBE_TIMEOUT, gate)
+        except Exception as exc:
+            result = {"model": model, "state": "unknown", "code": 0, "ms": 0,
+                      "msg": "check error: " + short(exc)}
+        q.put(result)
+
+    def start_one():
+        nonlocal active
+        try:
+            model = next(models)
         except StopIteration:
             return False
-        pending.add(pool.submit(probe_model, cfg, provider, model, auth, PROBE_TIMEOUT, gate))
+        thread = threading.Thread(target=worker, args=(model,), daemon=True)
+        thread.start()
+        active += 1
         return True
 
-    for _ in range(min(workers, len(ids))):
-        submit_next()
-    while pending and not stop and not cancel.is_set():
-        done, pending = wait(pending, timeout=0.5, return_when=FIRST_COMPLETED)
-        for future in done:
-            try:
-                result = future.result()
-            except Exception as exc:
-                result = {"model": "?", "state": "unknown", "code": 0, "ms": 0,
-                          "msg": "check error: " + short(exc)}
-            if cancel.is_set():
-                stop = True
-                break
-            if result.get("model") != "?":
-                results[result["model"]] = result
-            if result.get("fatal"):
-                fatal = result["msg"]
-                stop = True
-            write_state(provider, job_id, state)
-            if stop:
-                break
-        if stop or cancel.is_set():
+    for _ in range(workers):
+        start_one()
+    while active > 0:
+        try:
+            result = q.get(timeout=0.25)
+        except queue.Empty:
+            continue
+        active -= 1
+        if result.get("model") != "?":
+            results[result["model"]] = result
+        if result.get("fatal"):
+            fatal = result["msg"]
+            write_state(provider, state)
             break
-        while len(pending) < workers and submit_next():
+        write_state(provider, state)
+        while active < workers and start_one():
             pass
-    pool.shutdown(wait=False, cancel_futures=True)
-    if cancel.is_set():
+    else:
+        fatal = None
+    if fatal is not None:
+        state["finished"] = int(time.time())
+        state["ts"] = state["finished"]
+        state["state"] = "error"
+        state["message"] = fatal
+        write_state(provider, state)
+        return
+    if active > 0:
+        # A fatal result ended the run early; workers still in flight are
+        # daemons and die with the one-shot helper.
         return
     state["finished"] = int(time.time())
     state["ts"] = state["finished"]
-    if fatal is not None:
-        state["state"] = "error"
-        state["message"] = fatal
-    else:
-        state["state"] = "done"
-        state["message"] = ""
-    write_state(provider, job_id, state)
+    state["state"] = "done"
+    state["message"] = ""
+    write_state(provider, state)
 
 
-def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_only=False):
+def probe_worker(provider, auth, key_source, cfg, label, list_only=False):
+    global ACTIVE_STATE, ACTIVE_PROVIDER
     old = load_state(provider)
     same_base = old.get("base_url") == cfg["raw"]
     old_models = old.get("models") if same_base and isinstance(old.get("models"), list) else []
@@ -1055,12 +1118,12 @@ def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_on
         "message": "",
         "key_source": key_source,
     }
-    if not write_state(provider, job_id, state) or cancel.is_set():
-        return
+    ACTIVE_STATE = state
+    ACTIVE_PROVIDER = provider
+    write_state(provider, state)
     headers = {"Accept": "application/json", "Connection": "close", "User-Agent": USER_AGENT}
     if auth:
         headers["Authorization"] = auth
-    started = time.monotonic()
     status = None
     data = b""
     retry = None
@@ -1088,7 +1151,7 @@ def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_on
             "finished": int(time.time()),
             "message": "provider unreachable (" + cfg["display"] + "): " + short(list_failure),
         })
-        write_state(provider, job_id, state)
+        write_state(provider, state)
         return
     msg = error_message(data)
     if status == 401:
@@ -1097,7 +1160,7 @@ def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_on
             "finished": int(time.time()),
             "message": "key rejected (HTTP 401)" + (" · " + msg if msg else ""),
         })
-        write_state(provider, job_id, state)
+        write_state(provider, state)
         return
     if status == 403:
         state.update({
@@ -1105,7 +1168,7 @@ def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_on
             "finished": int(time.time()),
             "message": "access forbidden (HTTP 403)" + (" · " + msg if msg else ""),
         })
-        write_state(provider, job_id, state)
+        write_state(provider, state)
         return
     if status == 402:
         state.update({
@@ -1113,7 +1176,7 @@ def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_on
             "finished": int(time.time()),
             "message": "no quota or credit (HTTP 402)" + (" · " + msg if msg else ""),
         })
-        write_state(provider, job_id, state)
+        write_state(provider, state)
         return
     if status == 429:
         state.update({
@@ -1121,7 +1184,7 @@ def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_on
             "finished": int(time.time()),
             "message": "rate limit (HTTP 429)" + (" · " + msg if msg else ""),
         })
-        write_state(provider, job_id, state)
+        write_state(provider, state)
         return
     if not (200 <= status < 300):
         state.update({
@@ -1129,7 +1192,7 @@ def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_on
             "finished": int(time.time()),
             "message": "model list: HTTP " + str(status) + (" · " + msg if msg else ""),
         })
-        write_state(provider, job_id, state)
+        write_state(provider, state)
         return
     models = parse_models(data)
     if not models:
@@ -1138,7 +1201,7 @@ def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_on
             "finished": int(time.time()),
             "message": "server returned an empty model list" + (" · " + msg if msg else ""),
         })
-        write_state(provider, job_id, state)
+        write_state(provider, state)
         return
     if list_only:
         # Only refresh GET <base>/models; keep the previous probe results for
@@ -1153,8 +1216,7 @@ def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_on
             "ts": int(time.time()),
             "message": "",
         })
-        write_state(provider, job_id, state)
-        print("list " + provider + " took " + str(int(time.monotonic() - started)) + " s", flush=True)
+        write_state(provider, state)
         return
     state.update({
         "state": "running",
@@ -1164,105 +1226,70 @@ def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_on
         "ts": int(time.time()),
         "message": "",
     })
-    if not write_state(provider, job_id, state):
-        return
-    if cancel.is_set():
-        return
-    probe_all(provider, job_id, cancel, auth, cfg, state, models)
-    print("probe " + provider + " " + job_id + " took " + str(int(time.monotonic() - started)) + " s", flush=True)
+    write_state(provider, state)
+    probe_all(provider, auth, cfg, state, models)
 
 
-def run_job(provider, job, auth, key_source, cfg, label, list_only):
-    try:
-        probe_worker(provider, job["id"], job["cancel"], auth, key_source, cfg, label, list_only)
-    finally:
-        with _lock:
-            if _jobs.get(provider) is job:
-                job["done"] = True
-
-
-def start_probe(provider, auth_header, list_only, cfg, label, concurrency):
-    auth, key_source = resolve_auth(auth_header)
-    cfg = dict(cfg)
-    cfg["concurrency"] = concurrency
-    with _lock:
-        previous = _jobs.get(provider)
-        if previous:
-            same_target = previous.get("base_url") == cfg["raw"]
-            if list_only and same_target and not previous.get("done", False):
-                # A list refresh must not cancel a full probe already in
-                # progress; a repeated refresh can share a running list job.
-                return previous["id"]
-            previous["cancel"].set()
-        job_id = provider + "-" + str(time.time_ns())
-        job = {
-            "id": job_id,
-            "cancel": threading.Event(),
-            "list_only": list_only,
-            "done": False,
-            "base_url": cfg["raw"],
-        }
-        _jobs[provider] = job
-    threading.Thread(
-        target=run_job,
-        args=(provider, job, auth, key_source, cfg, label, list_only),
-        daemon=True,
-    ).start()
-    return job_id
-
-
-def stop_probe(provider):
-    with _lock:
-        job = _jobs.pop(provider, None)
-        active = bool(job) and not job.get("done", False)
-        if job:
-            job["cancel"].set()
+def mark_stopped(provider):
+    if isinstance(ACTIVE_STATE, dict) and ACTIVE_PROVIDER == provider:
+        state = ACTIVE_STATE
+    else:
         state = load_state(provider)
-        running = state.get("state") == "running"
-        if not active and not running:
-            return False
-        if not state:
-            state = fresh_state(provider)
-        state["state"] = "done"
-        state["finished"] = int(time.time())
-        state["message"] = "check stopped"
-        write_state(provider, None, state, force=True)
-        return True
+    if not isinstance(state, dict) or state.get("state") != "running":
+        return
+    state["state"] = "done"
+    state["finished"] = int(time.time())
+    state["message"] = "check stopped"
+    write_state(provider, state)
 
 
-# ------------------------------------------------------------- handler
+# ------------------------------------------------------------- handshake
 
-class Handler(BaseHTTPRequestHandler):
+def parse_concurrency(value):
+    try:
+        n = int(value)
+    except (TypeError, ValueError):
+        return PROBE_CONCURRENCY
+    return max(1, min(16, n))
+
+
+class HandshakeHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):
-        if os.environ.get("MODEL_STATUS_DEBUG"):
-            sys.stderr.write(time.strftime("%H:%M:%S ") + (fmt % args) + "\n")
-            sys.stderr.flush()
+        pass
 
     def do_GET(self):
-        self.handle_request()
+        self.send_error_json(404, "not_found", "not found")
 
     def do_POST(self):
-        self.handle_request()
+        self.handle_gate()
 
-    def send_bytes(self, status, data, content_type="application/json"):
+    def send_json(self, status, obj):
+        data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
-        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
         self.end_headers()
+        self.close_connection = True
         try:
             self.wfile.write(data)
         except (BrokenPipeError, ConnectionResetError):
             pass
 
-    def send_json(self, status, obj):
-        self.send_bytes(status, json.dumps(obj, ensure_ascii=False).encode())
-
     def send_error_json(self, status, code, msg):
-        # Top-level "err" is what the widget shows as the request error.
         self.send_json(status, {"ok": False, "err": msg, "error": {"message": msg, "code": code}})
+
+    def gate_fail(self, status, code, msg):
+        self.send_error_json(status, code, msg)
+        gate_error = getattr(self.server, "gate_error", None)
+        if isinstance(gate_error, dict):
+            gate_error["message"] = msg
+        got = getattr(self.server, "gate_got", None)
+        if got is not None:
+            got.set()
 
     def read_json(self):
         try:
@@ -1278,159 +1305,340 @@ class Handler(BaseHTTPRequestHandler):
             return None
         return obj if isinstance(obj, dict) else None
 
-    def parse_slot(self, body):
-        if body is None:
-            self.send_error_json(400, "proxy_bad_json", "request body must be a JSON object")
-            return None
-        provider = body.get("provider")
-        if provider not in SLOTS:
-            self.send_error_json(400, "proxy_bad_provider", "unknown provider slot (expected p1, p2 or p3)")
-            return None
-        return provider
-
-    def parse_concurrency(self, value):
-        try:
-            n = int(value)
-        except (TypeError, ValueError):
-            return PROBE_CONCURRENCY
-        return max(1, min(16, n))
-
-    def handle_request(self):
+    def handle_gate(self):
         try:
             client = ipaddress.ip_address(self.client_address[0])
         except ValueError:
             return
-        if not (client.is_loopback or client.is_private):
-            self.send_error_json(403, "proxy_local_only", "proxy: local clients only")
+        if not client.is_loopback:
+            self.send_error_json(403, "local_only", "local check helper: loopback only")
             return
+        expected = "/g/" + getattr(self.server, "gate_token", "")
         parsed = urlsplit(self.path)
-        path = parsed.path
-        if self.command == "GET" and path == "/health":
-            providers = {}
-            for slot in SLOTS:
-                state = load_state(slot)
-                job = _jobs.get(slot)
-                providers[slot] = {
-                    "label": state.get("label"),
-                    "base_url": state.get("base_url"),
-                    "state": state.get("state", "idle"),
-                    "running": bool(job) and not job.get("done", False),
-                }
-            self.send_json(200, {
-                "ok": True,
-                "service": "model-status-proxy",
-                "version": PROXY_VERSION,
-                "pid": os.getpid(),
-                "slots": list(SLOTS),
-                "providers": providers,
-            })
+        if not hmac.compare_digest(parsed.path, expected):
+            self.send_error_json(404, "not_found", "not found")
             return
-        if self.command == "GET" and path.startswith("/state/"):
-            provider = path[len("/state/"):]
-            if provider not in SLOTS:
-                self.send_error_json(404, "proxy_unknown_provider", "unknown provider slot")
-                return
-            self.send_json(200, load_state(provider) or fresh_state(provider))
+        body = self.read_json()
+        if body is None:
+            self.gate_fail(400, "bad_json", "request body must be a JSON object")
             return
-        if self.command == "POST" and path == "/probe":
-            body = self.read_json()
-            provider = self.parse_slot(body)
-            if provider is None:
-                return
+        slot = getattr(self.server, "gate_slot", "")
+        if body.get("provider") != slot:
+            self.gate_fail(400, "bad_provider", "unknown provider slot")
+            return
+        try:
+            ticket = int(body.get("ticket"))
+        except (TypeError, ValueError):
+            ticket = -1
+        if ticket != getattr(self.server, "gate_ticket", 0):
+            self.gate_fail(400, "bad_ticket", "check ticket mismatch")
+            return
+        try:
+            cfg = normalize_base(body.get("baseUrl"))
+        except ValueError as exc:
+            self.gate_fail(400, "bad_base_url", str(exc))
+            return
+        auth, key_source = resolve_auth(self.headers.get("Authorization"))
+        received = getattr(self.server, "gate_received", None)
+        if received is None:
+            self.gate_fail(500, "internal", "handshake unavailable")
+            return
+        received.update({
+            "cfg": cfg,
+            "label": clean_label(body.get("label"), slot),
+            "list_only": body.get("listOnly") is True,
+            "concurrency": parse_concurrency(body.get("concurrency")),
+            "auth": auth,
+            "key_source": key_source,
+        })
+        self.send_json(200, {"ok": True, "slot": slot})
+        got = getattr(self.server, "gate_got", None)
+        if got is not None:
+            got.set()
+
+
+class GateServer(ThreadingHTTPServer):
+    '''Loopback handshake listener that never lets a stalled local connection
+    hold up the handshake or the check.'''
+
+    daemon_threads = True
+    block_on_close = False
+
+    def finish_request(self, request, client_address):
+        if isinstance(request, ssl.SSLSocket):
             try:
-                cfg = normalize_base(body.get("baseUrl"))
-            except ValueError as exc:
-                self.send_error_json(400, "proxy_bad_base_url", str(exc))
+                request.settimeout(4.0)
+                request.do_handshake()
+            except (OSError, ssl.SSLError):
                 return
-            label = clean_label(body.get("label"), provider)
-            list_only = body.get("listOnly") is True
-            concurrency = self.parse_concurrency(body.get("concurrency"))
-            job = start_probe(provider, self.headers.get("Authorization"), list_only, cfg, label, concurrency)
-            self.send_json(200, {"ok": True, "provider": provider, "job": job})
-            return
-        if self.command == "POST" and path == "/probe/stop":
-            body = self.read_json()
-            provider = self.parse_slot(body)
-            if provider is None:
-                return
-            stopped = stop_probe(provider)
-            self.send_json(200, {"ok": True, "provider": provider, "stopped": stopped})
-            return
-        self.send_error_json(404, "proxy_not_allowed", "proxy: path not allowed")
-
-
-def ensure_state_files():
-    os.makedirs(STATE_DIR, exist_ok=True)
-    for provider in SLOTS:
-        if not os.path.exists(state_file(provider)):
-            write_state(provider, None, fresh_state(provider), force=True)
+        super().finish_request(request, client_address)
 
 
 def ensure_cert():
-    '''Create a loopback-only TLS certificate on first start and publish its
-    SHA-256 pin as JSON; the widget reads it with `file` and passes it to
-    `post(..., pin: ...)`. The private key never leaves the phone's cache.'''
-    os.makedirs(BASE, exist_ok=True)
-    if not (os.path.exists(CERT) and os.path.exists(KEY)):
-        subprocess.run(
-            [
-                "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
-                "-keyout", KEY, "-out", CERT, "-days", "3650",
-                "-subj", "/CN=127.0.0.1",
-                "-addext", "subjectAltName=IP:127.0.0.1",
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+    '''Create the loopback-only TLS certificate once, under a file lock, and
+    return its SHA-256 pin for the widget's post(..., pin: ...). The private
+    key stays in the phone's cache and is removed with it.'''
+    os.makedirs(BASE_DIR, mode=0o700, exist_ok=True)
+    try:
+        os.chmod(BASE_DIR, 0o700)
+    except OSError:
+        pass
+    lock_path = os.path.join(BASE_DIR, "cert.lock")
+    with open(lock_path, "w") as lockf:
+        fcntl.flock(lockf.fileno(), fcntl.LOCK_EX)
         try:
-            os.chmod(KEY, 0o600)
-        except OSError:
-            pass
+            if not (os.path.exists(CERT) and os.path.exists(KEY)):
+                tmp_key = KEY + ".tmp." + str(os.getpid())
+                tmp_cert = CERT + ".tmp." + str(os.getpid())
+                try:
+                    subprocess.run(
+                        [
+                            "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+                            "-keyout", tmp_key, "-out", tmp_cert, "-days", "3650",
+                            "-subj", "/CN=127.0.0.1",
+                            "-addext", "subjectAltName=IP:127.0.0.1",
+                        ],
+                        check=True,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                    try:
+                        os.chmod(tmp_key, 0o600)
+                        os.chmod(tmp_cert, 0o644)
+                    except OSError:
+                        pass
+                    os.replace(tmp_key, KEY)
+                    os.replace(tmp_cert, CERT)
+                finally:
+                    remove_file(tmp_key)
+                    remove_file(tmp_cert)
+        finally:
+            fcntl.flock(lockf.fileno(), fcntl.LOCK_UN)
     with open(CERT, encoding="utf-8") as certf:
         der = ssl.PEM_cert_to_DER_cert(certf.read())
     digest = hashlib.sha256(der).hexdigest().upper()
-    pin = ":".join(digest[i:i + 2] for i in range(0, len(digest), 2))
-    tmp = PIN_FILE + ".tmp." + str(os.getpid())
-    with open(tmp, "w", encoding="utf-8") as pinf:
-        json.dump({"pin": pin}, pinf, separators=(",", ":"))
-    os.replace(tmp, PIN_FILE)
-    return pin
+    return ":".join(digest[i:i + 2] for i in range(0, len(digest), 2))
+
+
+def repair_stale(provider):
+    state = load_state(provider)
+    if state.get("state") == "running" and not helper_alive(provider):
+        state["state"] = "done"
+        state["finished"] = int(time.time())
+        state["message"] = "check interrupted: local helper stopped"
+        write_state(provider, state)
+
+
+def cleanup_helper_files(provider, token):
+    info = read_json_file(pid_file(provider))
+    if info.get("pid") == os.getpid():
+        remove_file(pid_file(provider))
+    offer = read_json_file(offer_file(provider))
+    if token and offer.get("token") == token:
+        remove_file(offer_file(provider))
+
+
+def run_stop(provider, ticket):
+    os.makedirs(BASE_DIR, mode=0o700, exist_ok=True)
+    if ticket > 0:
+        write_json_atomic(cancel_file(provider), {"ticket": ticket})
+    terminated = terminate_helper(provider, ticket if ticket > 0 else None)
+    if not helper_alive(provider):
+        mark_stopped(provider)
+        remove_file(pid_file(provider))
+        remove_file(offer_file(provider))
+    if ticket > 0 and cancel_requested(provider, ticket):
+        remove_file(cancel_file(provider))
+    return {"slot": provider, "ticket": ticket, "status": "stopped", "terminated": terminated}
+
+
+def install_stop_handler():
+    def on_signal(signum, frame):
+        raise StopNow()
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
+
+
+def print_result(provider, ticket, status):
+    print(json.dumps({"slot": provider, "ticket": ticket, "status": status},
+                     separators=(",", ":")), flush=True)
+
+
+def run_helper(provider, ticket, base_raw):
+    global ACTIVE_STATE, ACTIVE_PROVIDER
+    ACTIVE_STATE = None
+    ACTIVE_PROVIDER = None
+    token = ""
+    server = None
+    serving = False
+    try:
+        os.makedirs(BASE_DIR, mode=0o700, exist_ok=True)
+        try:
+            os.chmod(BASE_DIR, 0o700)
+        except OSError:
+            pass
+        if consume_cancel(provider, ticket):
+            print_result(provider, ticket, "cancelled")
+            return 0
+        terminate_helper(provider, None)
+        remove_file(offer_file(provider))
+        stale_cancel = read_json_file(cancel_file(provider))
+        if stale_cancel and stale_cancel.get("ticket") != ticket:
+            remove_file(cancel_file(provider))
+        write_json_atomic(pid_file(provider), {
+            "pid": os.getpid(), "ticket": ticket, "slot": provider,
+        })
+        try:
+            pin = ensure_cert()
+            token = secrets.token_urlsafe(32)
+            port = PORTS[provider]
+            got = threading.Event()
+            received = {}
+            gate_error = {}
+            try:
+                server = GateServer((HOST, port), HandshakeHandler)
+            except OSError as exc:
+                write_error_state(provider, base_raw,
+                                  "local check helper: local port " + str(port) + " is busy (" + short(exc) + ")")
+                print_result(provider, ticket, "error")
+                return 0
+            server.daemon_threads = True
+            server.gate_slot = provider
+            server.gate_ticket = ticket
+            server.gate_token = token
+            server.gate_got = got
+            server.gate_received = received
+            server.gate_error = gate_error
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.load_cert_chain(CERT, KEY)
+            server.socket = context.wrap_socket(
+                server.socket, server_side=True, do_handshake_on_connect=False
+            )
+            thread = threading.Thread(
+                target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
+            )
+            thread.start()
+            serving = True
+            write_json_atomic(offer_file(provider), {
+                "ticket": ticket, "token": token, "pin": pin,
+                "port": port, "pid": os.getpid(),
+            })
+            deadline = time.monotonic() + HANDSHAKE_TIMEOUT
+            while not got.is_set() and time.monotonic() < deadline:
+                if cancel_requested(provider, ticket):
+                    break
+                got.wait(0.1)
+            if serving:
+                try:
+                    server.shutdown()
+                except Exception:
+                    pass
+                serving = False
+            server.server_close()
+            server = None
+            cleanup_offer = read_json_file(offer_file(provider))
+            if cleanup_offer.get("token") == token:
+                remove_file(offer_file(provider))
+            if consume_cancel(provider, ticket):
+                print_result(provider, ticket, "cancelled")
+                return 0
+            if not received:
+                detail = gate_error.get("message") if isinstance(gate_error, dict) else None
+                write_error_state(provider, base_raw,
+                                  "local check helper: " + (detail if detail else "widget did not send the check request"))
+                print_result(provider, ticket, "error")
+                return 0
+            cfg = dict(received["cfg"])
+            cfg["concurrency"] = received["concurrency"]
+            probe_worker(provider, received["auth"], received["key_source"],
+                         cfg, received["label"], received["list_only"])
+            print_result(provider, ticket, "done")
+            return 0
+        except StopNow:
+            mark_stopped(provider)
+            print_result(provider, ticket, "stopped")
+            return 0
+        except Exception as exc:
+            message = "local check helper failed: " + short(exc)
+            if isinstance(ACTIVE_STATE, dict) and ACTIVE_PROVIDER == provider:
+                ACTIVE_STATE["state"] = "error"
+                ACTIVE_STATE["finished"] = int(time.time())
+                ACTIVE_STATE["message"] = message
+                write_state(provider, ACTIVE_STATE)
+            else:
+                write_error_state(provider, base_raw, message)
+            print_result(provider, ticket, "error")
+            return 0
+        finally:
+            if server is not None:
+                if serving:
+                    try:
+                        server.shutdown()
+                    except Exception:
+                        pass
+                try:
+                    server.server_close()
+                except Exception:
+                    pass
+            cleanup_helper_files(provider, token)
+    except StopNow:
+        mark_stopped(provider)
+        print_result(provider, ticket, "stopped")
+        return 0
+    finally:
+        cleanup_helper_files(provider, token)
 
 
 def main():
+    args = sys.argv[1:]
+    if args and args[0] == "--stop":
+        if len(args) < 2 or args[1] not in SLOTS:
+            print(json.dumps({"status": "error", "err": "bad stop arguments"}), flush=True)
+            return 2
+        provider = args[1]
+        try:
+            ticket = int(args[2]) if len(args) > 2 else 0
+        except ValueError:
+            ticket = 0
+        try:
+            result = run_stop(provider, ticket)
+        except Exception as exc:
+            result = {"slot": provider, "ticket": ticket, "status": "error", "err": short(exc)}
+        print(json.dumps(result, separators=(",", ":")), flush=True)
+        return 0
+    if len(args) < 2 or args[0] not in SLOTS:
+        sys.stderr.write("usage: probe <p1|p2|p3> <ticket> [base]\n")
+        return 2
+    provider = args[0]
     try:
-        ensure_cert()
-    except Exception as exc:
-        raise SystemExit("proxy certificate: " + short(exc))
-    try:
-        server = ThreadingHTTPServer((HOST, PORT), Handler)
-    except OSError:
-        # Another instance already serves the port; leave it running and exit
-        # quietly so a widget stream source does not show an error.
-        return
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.load_cert_chain(CERT, KEY)
-    server.socket = context.wrap_socket(server.socket, server_side=True)
-    ensure_state_files()
-    # Only the instance that owns the port may clear state left "running"
-    # by a proxy process that died while probing.
-    for provider in SLOTS:
-        state = load_state(provider)
-        if state.get("state") == "running":
-            state["state"] = "done"
-            state["finished"] = int(time.time())
-            state["message"] = "check interrupted: proxy restarted"
-            write_state(provider, None, state, force=True)
-    print("proxy ready https://" + HOST + ":" + str(PORT), flush=True)
-    server.serve_forever()
+        ticket = int(args[1])
+    except ValueError:
+        ticket = 0
+    base_raw = args[2] if len(args) > 2 else ""
+    if ticket <= 0:
+        try:
+            repair_stale(provider)
+            if not helper_alive(provider):
+                remove_file(pid_file(provider))
+                remove_file(offer_file(provider))
+                remove_file(cancel_file(provider))
+        except Exception as exc:
+            sys.stderr.write("repair failed: " + short(exc) + "\n")
+        print_result(provider, 0, "idle")
+        return 0
+    install_stop_handler()
+    return run_helper(provider, ticket, base_raw)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
 """
-  source proxyWatchdog = cmd("python -I -c " + sh(proxyWatchdogScript) + " " + sh(proxySource)) every 10s timeout 10s status
-  source proxyPin = file("~/.cache/omalauncher-model-status-proxy/pin.json") json
+  source jobSrc1 = cmd("python -I -c " + sh(probeScript) + " " + sh("p1") + " " + sh(job1) + " " + sh(base1)) every 12h json timeout 5m status
+  source jobSrc2 = cmd("python -I -c " + sh(probeScript) + " " + sh("p2") + " " + sh(job2) + " " + sh(base2)) every 12h json timeout 5m status
+  source jobSrc3 = cmd("python -I -c " + sh(probeScript) + " " + sh("p3") + " " + sh(job3) + " " + sh(base3)) every 12h json timeout 5m status
+  source offer1 = file("~/.cache/omalauncher-model-status/offer-p1.json") json
+  source offer2 = file("~/.cache/omalauncher-model-status/offer-p2.json") json
+  source offer3 = file("~/.cache/omalauncher-model-status/offer-p3.json") json
   source a = file("~/.cache/omalauncher-model-status-p1.json") json
   source b = file("~/.cache/omalauncher-model-status-p2.json") json
   source c = file("~/.cache/omalauncher-model-status-p3.json") json
@@ -1438,6 +1646,42 @@ if __name__ == "__main__":
 
   when page > 2 { page = 2 }
   when page < 0 { page = 0 }
+
+  // When a one-shot helper offers its single-use loopback socket, post the
+  // requested check to it with the secret key only in the Authorization header.
+  on offer1 {
+    if value != null && req1 == null && value.pin != null && value.token != null && job1 != 0 && value.ticket != null && value.ticket == job1 {
+      req1 = post("https://127.0.0.1:18766/g/${enc(value.token)}", {ticket: job1, provider: "p1", baseUrl: postBase1, label: postName1, concurrency: threads1, listOnly: mode1 == 1}, {Authorization: "Bearer ${key1}"}, pin: value.pin)
+    }
+  }
+  on offer2 {
+    if value != null && req2 == null && value.pin != null && value.token != null && job2 != 0 && value.ticket != null && value.ticket == job2 {
+      req2 = post("https://127.0.0.1:18767/g/${enc(value.token)}", {ticket: job2, provider: "p2", baseUrl: postBase2, label: postName2, concurrency: threads2, listOnly: mode2 == 1}, {Authorization: "Bearer ${key2}"}, pin: value.pin)
+    }
+  }
+  on offer3 {
+    if value != null && req3 == null && value.pin != null && value.token != null && job3 != 0 && value.ticket != null && value.ticket == job3 {
+      req3 = post("https://127.0.0.1:18768/g/${enc(value.token)}", {ticket: job3, provider: "p3", baseUrl: postBase3, label: postName3, concurrency: threads3, listOnly: mode3 == 1}, {Authorization: "Bearer ${key3}"}, pin: value.pin)
+    }
+  }
+  on jobSrc1 {
+    if value != null && job1 != 0 && ((value.out != null && value.out.ticket == job1) || (value.ok == false && value.out == null)) {
+      job1 = 0
+      busy1 = 0
+    }
+  }
+  on jobSrc2 {
+    if value != null && job2 != 0 && ((value.out != null && value.out.ticket == job2) || (value.ok == false && value.out == null)) {
+      job2 = 0
+      busy2 = 0
+    }
+  }
+  on jobSrc3 {
+    if value != null && job3 != 0 && ((value.out != null && value.out.ticket == job3) || (value.ok == false && value.out == null)) {
+      job3 = 0
+      busy3 = 0
+    }
+  }
 
   on a first {
     if value != null && value.state == "done" && value.phase == "probe" && (value.message == null || value.message == "") && value.finished != null && value.finished > historyAt1 {
@@ -1471,7 +1715,7 @@ if __name__ == "__main__":
   }
 
   // Any state update answers a pending action; the 8 s deadline is a fallback
-  // for a post that never answered or a proxy job that left no state change.
+  // for a handshake or helper that left no state change.
   on a {
     if value != null && value.state == "done" && value.phase == "probe" && (value.message == null || value.message == "") && value.finished != null && value.finished > historyAt1 {
       let ms = value.models ?? []
@@ -1524,10 +1768,6 @@ if __name__ == "__main__":
   when busy2 > 0 && now != null && now > busy2 { busy2 = 0 }
   when busy3 > 0 && now != null && now > busy3 { busy3 = 0 }
 
-  let certPin = proxyPin != null && proxyPin.pin != null ? proxyPin.pin : ""
-  let proxyUp = proxyWatchdog != null && proxyWatchdog.ok == true
-  let proxyReady = proxyUp && certPin != ""
-  let proxyTint = proxyWatchdog == null ? muted : proxyUp ? green : red
 
   // ---------------------------------------------------------------- slot 1
   let urlT1 = trim(base1)
@@ -1563,6 +1803,7 @@ if __name__ == "__main__":
   let src1 = key1 != null ? str.onPhone : str.notSet
   let errLow1 = err1 == null ? "" : lower(err1)
   let errDesc1 = err1 == null ? null :
+    contains(errLow1, "local check helper") || contains(errLow1, "локальный помощник") ? str.checkErrHelper :
     contains(errLow1, "ключ отклон") || contains(errLow1, "key rejected") || contains(errLow1, "401") ? str.checkErrAuth :
     contains(errLow1, "403") ? str.checkErr403 :
     contains(errLow1, "квот") || contains(errLow1, "оплат") || contains(errLow1, "quota") || contains(errLow1, "credit") || contains(errLow1, "402") ? str.checkErrQuota :
@@ -1658,6 +1899,7 @@ if __name__ == "__main__":
   let src2 = key2 != null ? str.onPhone : str.notSet
   let errLow2 = err2 == null ? "" : lower(err2)
   let errDesc2 = err2 == null ? null :
+    contains(errLow2, "local check helper") || contains(errLow2, "локальный помощник") ? str.checkErrHelper :
     contains(errLow2, "ключ отклон") || contains(errLow2, "key rejected") || contains(errLow2, "401") ? str.checkErrAuth :
     contains(errLow2, "403") ? str.checkErr403 :
     contains(errLow2, "квот") || contains(errLow2, "оплат") || contains(errLow2, "quota") || contains(errLow2, "credit") || contains(errLow2, "402") ? str.checkErrQuota :
@@ -1753,6 +1995,7 @@ if __name__ == "__main__":
   let src3 = key3 != null ? str.onPhone : str.notSet
   let errLow3 = err3 == null ? "" : lower(err3)
   let errDesc3 = err3 == null ? null :
+    contains(errLow3, "local check helper") || contains(errLow3, "локальный помощник") ? str.checkErrHelper :
     contains(errLow3, "ключ отклон") || contains(errLow3, "key rejected") || contains(errLow3, "401") ? str.checkErrAuth :
     contains(errLow3, "403") ? str.checkErr403 :
     contains(errLow3, "квот") || contains(errLow3, "оплат") || contains(errLow3, "quota") || contains(errLow3, "credit") || contains(errLow3, "402") ? str.checkErrQuota :
@@ -1864,6 +2107,8 @@ if __name__ == "__main__":
   let pBusy = pPage == 0 ? busy1 > 0 : pPage == 1 ? busy2 > 0 : busy3 > 0
   let anyRun = run1 || run2 || run3
   let anyBusy = busy1 > 0 || busy2 > 0 || busy3 > 0
+  let anyActive = anyRun || anyBusy
+  let proxyTint = anyActive ? yellow : green
   let anyOn = on1 || on2 || on3
   let anyListable = (on1 && !run1 && busy1 == 0) || (on2 && !run2 && busy2 == 0) || (on3 && !run3 && busy3 == 0)
   let pStatusLabel = !pOn ? str.statusOff : pRun ? str.statusRun : pErr != null || pPostErr != null ? str.statusError : pMsg != "" ? str.statusStop : pTotal == 0 || pChecked == 0 ? str.statusIdle : pOk == pTotal ? str.statusNominal : pOk > 0 ? str.statusPartial : str.statusAlert
@@ -2240,25 +2485,34 @@ if __name__ == "__main__":
                 busy1 = (now ?? 0) + 8
                 req1 = null
                 if run1 {
-                  req1 = post("https://127.0.0.1:18765/probe/stop", {provider: "p1"}, {}, pin: certPin)
+                  run("python -I -c " + sh(probeScript) + " " + sh("--stop") + " " + sh("p1") + " " + sh(job1))
+                  job1 = 0
                 } else {
-                  req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: urlT1, label: disp1, concurrency: threads1}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+                  mode1 = 0
+                  seq1 = seq1 + 1
+                  job1 = seq1
                 }
               } else if pPage == 1 {
                 busy2 = (now ?? 0) + 8
                 req2 = null
                 if run2 {
-                  req2 = post("https://127.0.0.1:18765/probe/stop", {provider: "p2"}, {}, pin: certPin)
+                  run("python -I -c " + sh(probeScript) + " " + sh("--stop") + " " + sh("p2") + " " + sh(job2))
+                  job2 = 0
                 } else {
-                  req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: urlT2, label: disp2, concurrency: threads2}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+                  mode2 = 0
+                  seq2 = seq2 + 1
+                  job2 = seq2
                 }
               } else {
                 busy3 = (now ?? 0) + 8
                 req3 = null
                 if run3 {
-                  req3 = post("https://127.0.0.1:18765/probe/stop", {provider: "p3"}, {}, pin: certPin)
+                  run("python -I -c " + sh(probeScript) + " " + sh("--stop") + " " + sh("p3") + " " + sh(job3))
+                  job3 = 0
                 } else {
-                  req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: urlT3, label: disp3, concurrency: threads3}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+                  mode3 = 0
+                  seq3 = seq3 + 1
+                  job3 = seq3
                 }
               }
             }
@@ -2289,33 +2543,42 @@ if __name__ == "__main__":
               if run1 && busy1 == 0 {
                 busy1 = (now ?? 0) + 8
                 req1 = null
-                req1 = post("https://127.0.0.1:18765/probe/stop", {provider: "p1"}, {}, pin: certPin)
+                run("python -I -c " + sh(probeScript) + " " + sh("--stop") + " " + sh("p1") + " " + sh(job1))
+                job1 = 0
               }
               if run2 && busy2 == 0 {
                 busy2 = (now ?? 0) + 8
                 req2 = null
-                req2 = post("https://127.0.0.1:18765/probe/stop", {provider: "p2"}, {}, pin: certPin)
+                run("python -I -c " + sh(probeScript) + " " + sh("--stop") + " " + sh("p2") + " " + sh(job2))
+                job2 = 0
               }
               if run3 && busy3 == 0 {
                 busy3 = (now ?? 0) + 8
                 req3 = null
-                req3 = post("https://127.0.0.1:18765/probe/stop", {provider: "p3"}, {}, pin: certPin)
+                run("python -I -c " + sh(probeScript) + " " + sh("--stop") + " " + sh("p3") + " " + sh(job3))
+                job3 = 0
               }
             } else if !anyBusy && anyOn {
               if on1 {
                 busy1 = (now ?? 0) + 8
                 req1 = null
-                req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: urlT1, label: disp1, concurrency: threads1}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+                mode1 = 0
+                seq1 = seq1 + 1
+                job1 = seq1
               }
               if on2 {
                 busy2 = (now ?? 0) + 8
                 req2 = null
-                req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: urlT2, label: disp2, concurrency: threads2}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+                mode2 = 0
+                seq2 = seq2 + 1
+                job2 = seq2
               }
               if on3 {
                 busy3 = (now ?? 0) + 8
                 req3 = null
-                req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: urlT3, label: disp3, concurrency: threads3}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+                mode3 = 0
+                seq3 = seq3 + 1
+                job3 = seq3
               }
             }
           }
@@ -2348,15 +2611,21 @@ if __name__ == "__main__":
               if pPage == 0 {
                 busy1 = (now ?? 0) + 8
                 req1 = null
-                req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: urlT1, label: disp1, concurrency: threads1, listOnly: true}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+                mode1 = 1
+                seq1 = seq1 + 1
+                job1 = seq1
               } else if pPage == 1 {
                 busy2 = (now ?? 0) + 8
                 req2 = null
-                req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: urlT2, label: disp2, concurrency: threads2, listOnly: true}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+                mode2 = 1
+                seq2 = seq2 + 1
+                job2 = seq2
               } else {
                 busy3 = (now ?? 0) + 8
                 req3 = null
-                req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: urlT3, label: disp3, concurrency: threads3, listOnly: true}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+                mode3 = 1
+                seq3 = seq3 + 1
+                job3 = seq3
               }
             }
           }
@@ -2377,17 +2646,23 @@ if __name__ == "__main__":
               if on1 && !run1 && busy1 == 0 {
                 busy1 = (now ?? 0) + 8
                 req1 = null
-                req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: urlT1, label: disp1, concurrency: threads1, listOnly: true}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+                mode1 = 1
+                seq1 = seq1 + 1
+                job1 = seq1
               }
               if on2 && !run2 && busy2 == 0 {
                 busy2 = (now ?? 0) + 8
                 req2 = null
-                req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: urlT2, label: disp2, concurrency: threads2, listOnly: true}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+                mode2 = 1
+                seq2 = seq2 + 1
+                job2 = seq2
               }
               if on3 && !run3 && busy3 == 0 {
                 busy3 = (now ?? 0) + 8
                 req3 = null
-                req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: urlT3, label: disp3, concurrency: threads3, listOnly: true}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+                mode3 = 1
+                seq3 = seq3 + 1
+                job3 = seq3
               }
             }
           }
@@ -2496,7 +2771,7 @@ if __name__ == "__main__":
             gap: 5
             align: center
             Box { width: 6; height: 6; radius: 3; background: proxyTint }
-            Text { text: proxyUp ? str.proxyOk : str.proxyOff; font: mono; fontSize: 8; bold: true; color: proxyTint; letterSpacing: 0.5; maxLines: 1 }
+            Text { text: str.proxy + " " + (anyActive ? str.statusRun : str.statusIdle); font: mono; fontSize: 8; bold: true; color: proxyTint; letterSpacing: 0.5; maxLines: 1 }
           }
         }
         ProviderTabs { tabH: 34; tabFont: 10 }
@@ -2638,11 +2913,15 @@ if __name__ == "__main__":
                       req1 = null
                       if (urlChanged || keyChanged) && wasRunning {
                         busy1 = (now ?? 0) + 8
-                        req1 = post("https://127.0.0.1:18765/probe/stop", {provider: "p1"}, {}, pin: certPin)
+                        req1 = null
+                        run("python -I -c " + sh(probeScript) + " " + sh("--stop") + " " + sh("p1") + " " + sh(job1))
+                        job1 = 0
                       } else if newUrl != "" && (urlChanged || keyChanged) && !wasRunning {
                         busy1 = (now ?? 0) + 8
                         req1 = null
-                        req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: newUrl, label: newName, concurrency: newConc, listOnly: true}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+                        mode1 = 1
+                        seq1 = seq1 + 1
+                        job1 = seq1
                       }
                     } else if pPage == 1 {
                       let newName = trim(fLabel) == "" ? str.slot(2) : trim(fLabel)
@@ -2664,11 +2943,15 @@ if __name__ == "__main__":
                       req2 = null
                       if (urlChanged || keyChanged) && wasRunning {
                         busy2 = (now ?? 0) + 8
-                        req2 = post("https://127.0.0.1:18765/probe/stop", {provider: "p2"}, {}, pin: certPin)
+                        req2 = null
+                        run("python -I -c " + sh(probeScript) + " " + sh("--stop") + " " + sh("p2") + " " + sh(job2))
+                        job2 = 0
                       } else if newUrl != "" && (urlChanged || keyChanged) && !wasRunning {
                         busy2 = (now ?? 0) + 8
                         req2 = null
-                        req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: newUrl, label: newName, concurrency: newConc, listOnly: true}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+                        mode2 = 1
+                        seq2 = seq2 + 1
+                        job2 = seq2
                       }
                     } else {
                       let newName = trim(fLabel) == "" ? str.slot(3) : trim(fLabel)
@@ -2690,11 +2973,15 @@ if __name__ == "__main__":
                       req3 = null
                       if (urlChanged || keyChanged) && wasRunning {
                         busy3 = (now ?? 0) + 8
-                        req3 = post("https://127.0.0.1:18765/probe/stop", {provider: "p3"}, {}, pin: certPin)
+                        req3 = null
+                        run("python -I -c " + sh(probeScript) + " " + sh("--stop") + " " + sh("p3") + " " + sh(job3))
+                        job3 = 0
                       } else if newUrl != "" && (urlChanged || keyChanged) && !wasRunning {
                         busy3 = (now ?? 0) + 8
                         req3 = null
-                        req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: newUrl, label: newName, concurrency: newConc, listOnly: true}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+                        mode3 = 1
+                        seq3 = seq3 + 1
+                        job3 = seq3
                       }
                     }
                   }
@@ -2738,7 +3025,9 @@ if __name__ == "__main__":
                       req1 = null
                       if on1 && !run1 && busy1 == 0 {
                         busy1 = (now ?? 0) + 8
-                        req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: urlT1, label: disp1, concurrency: threads1, listOnly: true}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+                        mode1 = 1
+                        seq1 = seq1 + 1
+                        job1 = seq1
                       }
                     } else if pPage == 1 {
                       key2 = null
@@ -2746,7 +3035,9 @@ if __name__ == "__main__":
                       req2 = null
                       if on2 && !run2 && busy2 == 0 {
                         busy2 = (now ?? 0) + 8
-                        req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: urlT2, label: disp2, concurrency: threads2, listOnly: true}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+                        mode2 = 1
+                        seq2 = seq2 + 1
+                        job2 = seq2
                       }
                     } else {
                       key3 = null
@@ -2754,7 +3045,9 @@ if __name__ == "__main__":
                       req3 = null
                       if on3 && !run3 && busy3 == 0 {
                         busy3 = (now ?? 0) + 8
-                        req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: urlT3, label: disp3, concurrency: threads3, listOnly: true}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+                        mode3 = 1
+                        seq3 = seq3 + 1
+                        job3 = seq3
                       }
                     }
                   }
@@ -2937,7 +3230,7 @@ if __name__ == "__main__":
               gap: 5
               align: center
               Box { width: 6; height: 6; radius: 3; background: proxyTint }
-              Text { text: str.proxy + " " + (proxyUp ? str.online : str.offline); font: mono; fontSize: 9; bold: true; color: proxyTint; maxLines: 1 }
+              Text { text: str.proxy + " " + (anyActive ? str.statusRun : str.statusIdle); font: mono; fontSize: 9; bold: true; color: proxyTint; maxLines: 1 }
             }
           }
           Box {
@@ -3011,7 +3304,7 @@ if __name__ == "__main__":
               circle(mid, cy, outerR, stroke: alpha(proxyTint, 0.35), width: 1)
               circle(mid, cy, hubR, fill: mix(background, proxyTint, 0.14), stroke: proxyTint, width: 1.8)
               text(str.proxy, mid, cy - 6, size: 8, color: proxyTint, font: mono, bold: true, align: center, letterSpacing: 0.5)
-              text(proxyUp ? str.online : str.offline, mid, cy + 6, size: 8, color: proxyTint, font: mono, bold: true, align: center)
+              text(anyActive ? str.statusRun : str.statusIdle, mid, cy + 6, size: 8, color: proxyTint, font: mono, bold: true, align: center)
               text(str.linuxPort, mid, cy + 40, size: 7, color: muted, font: mono, align: center, letterSpacing: 0.3)
               text(str.tlsPinned, mid, cy + 50, size: 7, color: alpha(proxyTint, 0.85), font: mono, align: center, letterSpacing: 0.3)
             }

@@ -34,17 +34,20 @@ list shows ping beside it.
 
 ## Requirements and privacy
 
-The widget declares `python` and `openssl` in `requires`. It embeds its own
-local probe proxy and starts it on `https://127.0.0.1:18765`; the proxy
-generates a loopback-only certificate in
-`~/.cache/omalauncher-model-status-proxy`, publishes its SHA-256 pin for the
-widget to verify, and stores probe results in
-`~/.cache/omalauncher-model-status-p1.json` … `p3.json`.
+The widget declares `python` and `openssl` in `requires`. Each CHECK or LIST
+action runs a short-lived local helper that listens only on `127.0.0.1` on
+port 18766, 18767 or 18768 and uses a loopback certificate generated in
+`~/.cache/omalauncher-model-status`. The helper publishes its SHA-256
+certificate pin, accepts one pinned HTTPS request from the widget carrying
+the provider configuration, closes the listener before contacting the
+provider, writes results to `~/.cache/omalauncher-model-status-p1.json` …
+`p3.json`, and exits. Nothing stays running or listening between checks; STOP
+terminates the helper and removes its temporary files.
 
-API keys stay in secret widget states and are sent only to the local proxy,
-which forwards them as `Authorization` headers to the provider you configured.
-No provider URL, key or credential is hardcoded in the widget, and the proxy
-does not write keys to disk or logs.
+API keys stay in secret widget states and are sent only in the handshake to
+the local helper, which forwards them as `Authorization` headers to the
+provider you configured. No provider URL, key or credential is hardcoded in
+the widget, and the helper does not write keys to disk or logs.
 
 ## Languages
 
