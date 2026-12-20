@@ -1,0 +1,3125 @@
+widget "model availability" {
+  meta {
+    owl: 17
+    description: "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
+    version: "1.0"
+    license: "MIT"
+    category: "dev"
+  }
+  size: 6x5
+  requires { pacman: ["python", "openssl"] }
+
+  strings {
+    en {
+      brand: "MODEL STATUS"
+      brandTail: " // TELEMETRY"
+      headerSub: "AVAILABILITY MONITOR"
+      screenTitle: "Model status"
+      tileTitle: "MODELS"
+      tileCode: "MODEL STATUS"
+      openScreen: "SCREEN ›"
+      proxy: "PROXY"
+      proxyOk: "PROXY OK"
+      proxyOff: "PROXY OFF"
+      proxyStarting: "PROXY STARTING…"
+      gateway: "GATEWAY"
+      online: "ONLINE"
+      offline: "OFFLINE"
+      linuxPort: "LINUX :18765"
+      tlsPinned: "TLS // PINNED"
+      slot: n => "Slot ${n}"
+      urlNotSet: "URL not set"
+      onPhone: "on phone"
+      notSet: "not set"
+      keyLabel: src => "KEY: ${src}"
+      hide: "HIDE"
+      configure: "SET UP"
+      settingsTitle: "SLOT SETTINGS // CONFIG"
+      nameLabel: "NAME"
+      namePlaceholder: "e.g. OpenRouter"
+      baseUrlLabel: "BASE URL"
+      baseUrlHelp: "Scheme http:// or https://. If no path is given, /v1 is added. Example: https://api.example.com/v1. An empty URL disables the slot."
+      threadsLabel: "THREADS (1–16)"
+      apiKeyLabel: "API KEY (OPTIONAL)"
+      keySavedPlaceholder: "key saved — enter a new one to replace it"
+      keyNewPlaceholder: "provider API key"
+      save: "SAVE"
+      cancel: "CANCEL"
+      removeKey: "REMOVE KEY FROM PHONE"
+      settingsNote: "Settings and the slot name stay on the phone; the key is encrypted and goes only to the local proxy. An empty key is allowed when the provider does not require one."
+      notConfiguredBanner: "This slot is not set up. Press SET UP, enter a name and the provider's Base URL (an OpenAI-compatible API, for example https://api.example.com/v1)."
+      notConfiguredLine: "Base URL not set · configure this slot"
+      check: "CHECK"
+      list: "LIST"
+      listAll: "LIST ALL"
+      stop: "STOP"
+      stopAll: "STOP ALL"
+      all: "ALL"
+      stopNamed: name => "STOP ${name}"
+      checkNamed: name => "CHECK ${name}"
+      stopping: "STOPPING…"
+      starting: "STARTING…"
+      checking: "CHECKING MODELS"
+      fetchingList: "FETCHING MODEL LIST…"
+      requestError: "REQUEST ERROR"
+      updatedNow: "UPDATED JUST NOW"
+      updatedAgo: age => "UPDATED ${age} AGO"
+      noUrl: "NO URL"
+      noData: "NO DATA"
+      noHistory: "NO HISTORY"
+      statusOff: "OFF"
+      statusRun: "RUN"
+      statusErr: "ERR"
+      statusStop: "STOP"
+      statusIdle: "IDLE"
+      statusOk: "OK"
+      statusPartial: "PARTIAL"
+      statusAlert: "ALERT"
+      statusError: "ERROR"
+      statusNominal: "NOMINAL"
+      tileNotConfigured: "SLOT NOT CONFIGURED · ENTER BASE URL"
+      tileLoadingList: "FETCHING MODEL LIST…"
+      tileChecked: (c, t, ok) => "CHECKED ${c}/${t} · OK ${ok}"
+      tileReqError: err => "REQUEST ERROR: ${err}"
+      tileProblems: (n, list) => "PROBLEMS ${n}: ${list}"
+      tileOk: list => "OK: ${list}"
+      tileEmptyList: "MODEL LIST IS EMPTY"
+      tileLoaded: "MODELS LOADED · NOT CHECKED"
+      tileNoSuccess: "NO SUCCESSFUL RESPONSES"
+      available: "available"
+      errorsWord: "errors"
+      noDataLower: "no data"
+      modelsWord: "models"
+      totalUpper: "TOTAL"
+      checkedUpper: "CHECKED"
+      availabilityTitle: "AVAILABILITY // OVERVIEW"
+      availableUpper: "AVAILABLE"
+      errorsUpper: "ERRORS"
+      noDataUpper: "NO DATA"
+      latencyTitle: "TTFT // LATENCY"
+      latencyOk: "TTFT // OK"
+      latencyNote: "Time to first token for models that answered; buckets 1–3–6–10 s."
+      minLabel: "MIN"
+      avgLabel: "AVG"
+      maxLabel: "MAX"
+      msShort: "ms"
+      secShort: "s"
+      bucket1: "<1s"
+      bucket2: "1-3s"
+      bucket3: "3-6s"
+      bucket4: "6-10s"
+      bucket5: ">10s"
+      trendTitle: "TREND // SYNC HISTORY"
+      cycles: n => "${n} CYCLES"
+      trendNote: "Share of available models after each completed full check · last 48 cycles"
+      systemTitle: "SYSTEM // SYSTEM MAP"
+      legendNominal: "NOMINAL"
+      legendPartial: "PARTIAL"
+      legendError: "ERROR"
+      legendOff: "OFF"
+      modelTableTitle: "MODELS // MODEL TABLE"
+      filterAll: n => "ALL ${n}"
+      filterOk: n => "OK ${n}"
+      filterProblems: n => "PROBLEMS ${n}"
+      filterUntested: n => "? ${n}"
+      tableNote: "Problems first, then OK by slowest TTFT, then unchecked models. Tap a row to copy diagnostics."
+      modelsCount: n => "${n} MODELS"
+      emptyList: "MODEL LIST IS EMPTY"
+      emptyListAction: name => "Press LIST or CHECK ${name} to load models and test their availability."
+      emptySlotAction: "This slot is not set up. Press SET UP above and enter a name and Base URL."
+      filterEmpty: "No models match this filter."
+      errorCount: n => "ERRORS: ${n}"
+      copyAll: "COPY ALL"
+      copyShort: "COPY"
+      latencyEmptyOn: "No successful responses — the histogram appears after a check."
+      latencyEmptyOff: "Slot is not set up — no data."
+      checkErrLabel: name => "CHECK ERROR · ${name}"
+      reqErrLabel: name => "REQUEST ERROR · ${name}"
+      checkErrAuth: "The provider rejected the key — check it or get a new one."
+      checkErr403: "This key has no access (HTTP 403)."
+      checkErrQuota: "The provider's quota or credit is exhausted."
+      checkErrLimit: "Rate limit exceeded — try again later."
+      checkErrUnreachable: "Could not reach the provider: check the Base URL, internet or VPN and retry."
+      checkErrEmpty: "The provider returned an empty model list."
+      checkErrList: "The provider did not return the model list (HTTP or response error)."
+      checkErrGeneric: "Provider check failed."
+      postDescBase: "Check the Base URL in the slot settings: it must be an address like https://api.example.com/v1."
+      postDescSlot: "Update the widget or restart the proxy: this slot is not supported."
+      postDescProxy: "Could not reach the local proxy in Linux. Check that Linux is running and retry."
+      postErrNoProxy: "local proxy is not responding"
+      errCopy: (name, err, desc) => "${name} — check failed:\n${err}" + (desc != "" ? "\nExplanation: ${desc}" : "")
+      postCopy: (name, err, desc) => "${name} — local proxy request failed:\n${err}" + (desc != "" ? "\nExplanation: ${desc}" : "")
+      reportTitle: name => "${name} — error report"
+      providerErrLine: err => "Provider error: ${err}"
+      explanationLine: desc => "Explanation: ${desc}"
+      proxyErrLine: err => "Proxy: ${err}"
+      modelErrorsIntro: list => "Model errors:\n${list}"
+      noAnswer: "no answer"
+      httpCode: code => "HTTP ${code}"
+      desc404: "Model not found in the gateway catalogue (404)."
+      desc401: "Key rejected (401) — check the API key."
+      desc402: "Quota or credit required (402)."
+      desc403: "Key has no access (403)."
+      desc429: "Rate limit exceeded (429), retry later."
+      desc5xx: code => "Provider-side error (HTTP ${code}), retry later."
+      desc4xx: "The provider rejected the request."
+      descTimeout: "The model did not answer in time — the gateway may be overloaded."
+      descConnect: "Could not connect to the provider while checking the model."
+      descStream: "The provider returned an error in the response stream."
+      descNoAnswer: "The model did not answer the check."
+      problemCopy: (m, msg, code, desc) => "${m}: ${msg}" + (code > 0 ? " [HTTP ${code}]" : "") + "\n  " + desc
+      rowPing: "PING"
+      rowTtft: "TTFT"
+      rowCopyOk: (m, ttft, ping) => "${m}: available · TTFT ${ttft} · ping ${ping}"
+      rowCopyUntested: m => "${m}: not checked"
+      rowCopyBad: (m, msg, desc) => "${m}: ${msg}\n${desc}"
+    }
+    ru {
+      brand: "MODEL STATUS"
+      brandTail: " // TELEMETRY"
+      headerSub: "ТЕЛЕМЕТРИЯ ДОСТУПНОСТИ"
+      screenTitle: "Модели"
+      tileTitle: "МОДЕЛИ"
+      tileCode: "MODEL STATUS"
+      openScreen: "ЭКРАН ›"
+      proxy: "PROXY"
+      proxyOk: "PROXY OK"
+      proxyOff: "PROXY OFF"
+      proxyStarting: "ПРОКСИ ЗАПУСКАЕТСЯ…"
+      gateway: "GATEWAY"
+      online: "ONLINE"
+      offline: "OFFLINE"
+      linuxPort: "LINUX :18765"
+      tlsPinned: "TLS // PINNED"
+      slot: n => "Слот ${n}"
+      urlNotSet: "URL не задан"
+      onPhone: "на телефоне"
+      notSet: "не задан"
+      keyLabel: src => "КЛЮЧ: ${src}"
+      hide: "СКРЫТЬ"
+      configure: "НАСТРОИТЬ"
+      settingsTitle: "НАСТРОЙКИ СЛОТА // CONFIG"
+      nameLabel: "НАЗВАНИЕ"
+      namePlaceholder: "например, OpenRouter"
+      baseUrlLabel: "BASE URL"
+      baseUrlHelp: "Схема http:// или https://. Если путь не указан, добавится /v1. Пример: https://api.example.com/v1. Пустой URL отключает слот."
+      threadsLabel: "ПОТОКОВ (1–16)"
+      apiKeyLabel: "API-КЛЮЧ (НЕОБЯЗАТЕЛЬНО)"
+      keySavedPlaceholder: "ключ сохранён — введите новый, чтобы заменить"
+      keyNewPlaceholder: "ключ провайдера"
+      save: "СОХРАНИТЬ"
+      cancel: "ОТМЕНА"
+      removeKey: "УДАЛИТЬ КЛЮЧ С ТЕЛЕФОНА"
+      settingsNote: "Настройки и название хранятся на телефоне; ключ — зашифрованным и уходит только на локальный прокси. Пустой ключ допустим, если провайдер его не требует."
+      notConfiguredBanner: "Слот не настроен. Нажмите «НАСТРОИТЬ», укажите название и Base URL провайдера (OpenAI-совместимый API, например https://api.example.com/v1)."
+      notConfiguredLine: "Base URL не задан · настройте слот"
+      check: "ПРОВЕРИТЬ"
+      list: "СПИСОК"
+      listAll: "СПИСКИ ВСЕ"
+      stop: "ОСТАНОВИТЬ"
+      stopAll: "СТОП ВСЁ"
+      all: "ВСЁ"
+      stopNamed: name => "ОСТАНОВИТЬ ${name}"
+      checkNamed: name => "ПРОВЕРИТЬ ${name}"
+      stopping: "ОСТАНОВКА…"
+      starting: "ЗАПУСК…"
+      checking: "ПРОВЕРКА МОДЕЛЕЙ"
+      fetchingList: "ЗАГРУЗКА СПИСКА МОДЕЛЕЙ…"
+      requestError: "ОШИБКА ЗАПРОСА"
+      updatedNow: "ОБНОВЛЕНО ТОЛЬКО ЧТО"
+      updatedAgo: age => "ОБНОВЛЕНО ${age} НАЗАД"
+      noUrl: "НЕТ URL"
+      noData: "НЕТ ДАННЫХ"
+      noHistory: "НЕТ ИСТОРИИ"
+      statusOff: "OFF"
+      statusRun: "RUN"
+      statusErr: "ERR"
+      statusStop: "STOP"
+      statusIdle: "IDLE"
+      statusOk: "OK"
+      statusPartial: "PARTIAL"
+      statusAlert: "ALERT"
+      statusError: "ERROR"
+      statusNominal: "NOMINAL"
+      tileNotConfigured: "СЛОТ НЕ НАСТРОЕН · УКАЖИТЕ BASE URL"
+      tileLoadingList: "ПОЛУЧЕНИЕ СПИСКА МОДЕЛЕЙ…"
+      tileChecked: (c, t, ok) => "ПРОВЕРЕНО ${c}/${t} · OK ${ok}"
+      tileReqError: err => "ОШИБКА ЗАПРОСА: ${err}"
+      tileProblems: (n, list) => "ПРОБЛЕМЫ ${n}: ${list}"
+      tileOk: list => "OK: ${list}"
+      tileEmptyList: "СПИСОК МОДЕЛЕЙ ПУСТ"
+      tileLoaded: "МОДЕЛИ ЗАГРУЖЕНЫ · НЕ ПРОВЕРЕНЫ"
+      tileNoSuccess: "НЕТ УСПЕШНЫХ ОТВЕТОВ"
+      available: "доступны"
+      errorsWord: "ошибки"
+      noDataLower: "нет данных"
+      modelsWord: "моделей"
+      totalUpper: "ВСЕГО"
+      checkedUpper: "ПРОВЕРЕНО"
+      availabilityTitle: "ДОСТУПНОСТЬ // AVAILABILITY"
+      availableUpper: "ДОСТУПНЫ"
+      errorsUpper: "ОШИБКИ"
+      noDataUpper: "НЕТ ДАННЫХ"
+      latencyTitle: "ЗАДЕРЖКА // LATENCY"
+      latencyOk: "TTFT // OK"
+      latencyNote: "Время до первого токена для ответивших моделей; корзины по 1–3–6–10 с."
+      minLabel: "МИН"
+      avgLabel: "СРЕД"
+      maxLabel: "МАКС"
+      msShort: "мс"
+      secShort: "с"
+      bucket1: "<1с"
+      bucket2: "1-3с"
+      bucket3: "3-6с"
+      bucket4: "6-10с"
+      bucket5: ">10с"
+      trendTitle: "ДИНАМИКА // SYNC TREND"
+      cycles: n => "${n} ЦИКЛ."
+      trendNote: "Доля доступных моделей после каждой завершённой полной проверки · последние 48 циклов"
+      systemTitle: "СИСТЕМА // SYSTEM MAP"
+      legendNominal: "НОРМА"
+      legendPartial: "ЧАСТИЧНО"
+      legendError: "ОШИБКА"
+      legendOff: "ВЫКЛ"
+      modelTableTitle: "МОДЕЛИ // MODEL TABLE"
+      filterAll: n => "ВСЕ ${n}"
+      filterOk: n => "OK ${n}"
+      filterProblems: n => "ПРОБЛЕМЫ ${n}"
+      filterUntested: n => "? ${n}"
+      tableNote: "Сначала проблемы, затем OK по убыванию TTFT, затем непроверенные. Нажмите строку, чтобы скопировать диагностику."
+      modelsCount: n => "${n} МОДЕЛЕЙ"
+      emptyList: "СПИСОК МОДЕЛЕЙ ПУСТ"
+      emptyListAction: name => "Нажмите «СПИСОК» или «ПРОВЕРИТЬ ${name}», чтобы загрузить модели и проверить их доступность."
+      emptySlotAction: "Слот не настроен. Нажмите «НАСТРОИТЬ» выше, укажите название и Base URL."
+      filterEmpty: "В этом фильтре нет моделей."
+      errorCount: n => "ОШИБОК: ${n}"
+      copyAll: "КОПИРОВАТЬ ВСЁ"
+      copyShort: "КОПИЯ"
+      latencyEmptyOn: "Нет успешных ответов — гистограмма появится после проверки."
+      latencyEmptyOff: "Слот не настроен — данных нет."
+      checkErrLabel: name => "ОШИБКА ПРОВЕРКИ · ${name}"
+      reqErrLabel: name => "ОШИБКА ЗАПРОСА · ${name}"
+      checkErrAuth: "Ключ не принят провайдером — проверьте его или получите новый."
+      checkErr403: "Доступ запрещён для этого ключа (HTTP 403)."
+      checkErrQuota: "У провайдера закончилась квота или оплата."
+      checkErrLimit: "Превышен лимит запросов — повторите позже."
+      checkErrUnreachable: "Не удалось связаться с провайдером: проверьте Base URL, интернет или VPN и повторите."
+      checkErrEmpty: "Провайдер вернул пустой список моделей."
+      checkErrList: "Провайдер не отдал список моделей (ошибка HTTP или ответа)."
+      checkErrGeneric: "Ошибка проверки провайдера."
+      postDescBase: "Проверьте Base URL в настройках слота: нужен адрес вида https://api.example.com/v1."
+      postDescSlot: "Обновите виджет или перезапустите прокси: слот не поддерживается."
+      postDescProxy: "Не удалось связаться с локальным прокси в Linux. Проверьте, что Linux запущен, и повторите."
+      postErrNoProxy: "локальный прокси не отвечает"
+      errCopy: (name, err, desc) => "${name} — ошибка проверки:\n${err}" + (desc != "" ? "\nПояснение: ${desc}" : "")
+      postCopy: (name, err, desc) => "${name} — ошибка запроса к локальному прокси:\n${err}" + (desc != "" ? "\nПояснение: ${desc}" : "")
+      reportTitle: name => "${name} — отчёт об ошибках"
+      providerErrLine: err => "Ошибка провайдера: ${err}"
+      explanationLine: desc => "Пояснение: ${desc}"
+      proxyErrLine: err => "Прокси: ${err}"
+      modelErrorsIntro: list => "Ошибки моделей:\n${list}"
+      noAnswer: "нет ответа"
+      httpCode: code => "HTTP ${code}"
+      desc404: "Модель не найдена в каталоге шлюза (404)."
+      desc401: "Ключ не принят (401) — проверьте API-ключ."
+      desc402: "Нужна квота или оплата (402)."
+      desc403: "Нет доступа для ключа (403)."
+      desc429: "Превышен лимит запросов (429), повторите позже."
+      desc5xx: code => "Ошибка на стороне провайдера (HTTP ${code}), повторите позже."
+      desc4xx: "Провайдер отклонил запрос."
+      descTimeout: "Модель не ответила вовремя — возможно, шлюз перегружен."
+      descConnect: "Не удалось соединиться с провайдером при проверке модели."
+      descStream: "Провайдер вернул ошибку в потоке ответа."
+      descNoAnswer: "Модель не ответила на проверку."
+      problemCopy: (m, msg, code, desc) => "${m}: ${msg}" + (code > 0 ? " [HTTP ${code}]" : "") + "\n  " + desc
+      rowPing: "ПИНГ"
+      rowTtft: "TTFT"
+      rowCopyOk: (m, ttft, ping) => "${m}: доступна · TTFT ${ttft} · пинг ${ping}"
+      rowCopyUntested: m => "${m}: не проверена"
+      rowCopyBad: (m, msg, desc) => "${m}: ${msg}\n${desc}"
+    }
+  }
+
+  // Three fully configurable OpenAI-compatible providers, checked through the
+  // embedded local proxy that the watchdog below keeps in
+  // ~/.cache/omalauncher-model-status-proxy (no files are needed beside this
+  // widget). Each slot has its own label, Base URL, optional API key and
+  // concurrency; the proxy probes GET <base>/models and a tiny streamed
+  // completion per model, writing ~/.cache/omalauncher-model-status-p<slot>.json
+  // read below with `file`, so the tile updates per model.
+  //
+  // Keys live only in secret states on the phone and travel only to the local
+  // proxy over the pinned TLS connection. A provider that needs no key can be
+  // used with an empty key field.
+  state key1 = null secret
+  state key2 = null secret
+  state key3 = null secret
+
+  // Persisted per-slot configuration. Every slot starts empty and is set up
+  // from the widget screen; a Base URL enables a slot.
+  state label1 = "" persist
+  state base1 = "" persist
+  state threads1 = 8 persist
+  state label2 = "" persist
+  state base2 = "" persist
+  state threads2 = 8 persist
+  state label3 = "" persist
+  state base3 = "" persist
+  state threads3 = 8 persist
+
+  // Settings form draft (plain; the key draft is cleared whenever closed).
+  state fLabel = ""
+  state fUrl = ""
+  state fConc = ""
+  state fKey = ""
+  state cfgOpen = false
+
+  state page = 0 persist
+  state modelFilter = "all"
+  state busy1 = 0
+  state busy2 = 0
+  state busy3 = 0
+  state req1 = null
+  state req2 = null
+  state req3 = null
+  // Successful full-probe percentages, oldest first, kept across restarts.
+  state history1 = [] persist
+  state history2 = [] persist
+  state history3 = [] persist
+  state historyAt1 = 0 persist
+  state historyAt2 = 0 persist
+  state historyAt3 = 0 persist
+
+  // The watchdog keeps the proxy alive and echoes ok only while /health
+  // answers; no stream source is held open, so the tile never waits on it.
+  // Both scripts are embedded: the store copy needs no files beside it.
+  let proxyWatchdogScript = """
+import json
+import os
+import signal
+import ssl
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+BASE = Path.home() / ".cache" / "omalauncher-model-status-proxy"
+PROXY = BASE / "proxy.py"
+LOG = BASE / "proxy.log"
+URL = "https://127.0.0.1:18765/health"
+CTX = ssl._create_unverified_context()
+
+
+def health():
+    try:
+        with urllib.request.urlopen(URL, context=CTX, timeout=0.7) as resp:
+            if resp.status != 200:
+                return None
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+            return data if isinstance(data, dict) and data.get("ok") is True else None
+    except Exception:
+        return None
+
+
+def stop_old(info):
+    pid = info.get("pid") if isinstance(info, dict) else None
+    if not isinstance(pid, int) or pid <= 1:
+        return
+    try:
+        cmdline = Path("/proc/%d/cmdline" % pid).read_bytes()
+        if str(PROXY).encode() not in cmdline and b"proxy.py" not in cmdline:
+            return
+        os.kill(pid, signal.SIGTERM)
+        for _ in range(25):
+            if health() is None:
+                return
+            time.sleep(0.1)
+    except Exception:
+        return
+
+
+def main():
+    source = sys.argv[1].lstrip("\n")
+    data = source.encode("utf-8")
+    BASE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        old = PROXY.read_bytes()
+    except OSError:
+        old = None
+    info = health()
+    if old != data:
+        if info is not None:
+            stop_old(info)
+            info = health()
+        if info is not None:
+            print("ok")
+            return 0
+        tmp = BASE / "proxy.py.tmp"
+        tmp.write_bytes(data)
+        os.replace(tmp, PROXY)
+        try:
+            os.chmod(PROXY, 0o600)
+        except OSError:
+            pass
+    elif info is not None:
+        print("ok")
+        return 0
+    log = open(LOG, "ab")
+    try:
+        subprocess.Popen(
+            [sys.executable, "-I", str(PROXY)],
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+            close_fds=True,
+        )
+    finally:
+        log.close()
+    for _ in range(40):
+        if health() is not None:
+            print("ok")
+            return 0
+        time.sleep(0.1)
+    sys.stderr.write("proxy did not answer on 127.0.0.1:18765; see " + str(LOG) + "\n")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+"""
+  let proxySource = """
+#!/usr/bin/env python3
+'''Local proxy for the model-status widget.
+
+The widget configures up to three OpenAI-compatible providers (slots p1..p3)
+with their own Base URL, label and optional API key. Each probe request sends
+the slot, Base URL and optional key header to this local HTTPS proxy on
+127.0.0.1:18765 (the widget pins its certificate). Nothing about a provider is
+hardcoded here. The proxy makes its own localhost certificate on first start
+and writes its SHA-256 pin next to it, so no private key ships in the widget.
+
+The proxy probes a provider's whole model list itself: GET <base>/models, then
+one tiny streamed completion per model, a few at a time, writing every result
+to ~/.cache/omalauncher-model-status-<slot>.json, which the widget reads with
+`file`, so the tile updates per model.
+
+Keys come only from the request's Authorization header (the widget's secret).
+Nothing is logged but the HTTP request line and probe progress; Authorization
+is never written anywhere.
+'''
+import hashlib
+import http.client
+import ipaddress
+import json
+import os
+import socket
+import ssl
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import quote, urlsplit
+
+HOST = "127.0.0.1"
+PORT = 18765
+BASE = os.path.join(os.path.expanduser("~"), ".cache", "omalauncher-model-status-proxy")
+CERT = os.path.join(BASE, "cert.pem")
+KEY = os.path.join(BASE, "key.pem")
+PIN_FILE = os.path.join(BASE, "pin.json")
+STATE_DIR = os.path.join(os.path.expanduser("~"), ".cache")
+LIST_TIMEOUT = 45
+PROBE_TIMEOUT = float(os.environ.get("PROBE_TIMEOUT", "75"))
+PROBE_CONCURRENCY = max(1, min(16, int(os.environ.get("PROBE_CONCURRENCY", "8"))))
+MAX_MSG = 220
+MAX_LABEL = 64
+USER_AGENT = "omalauncher-model-status-proxy/3.0"
+PROXY_VERSION = "1.0"
+
+# Fixed state slots; the widget configures what each one points at.
+SLOTS = ("p1", "p2", "p3")
+
+_lock = threading.RLock()
+_jobs = {}
+SSL_CONTEXT = ssl.create_default_context()
+
+
+# ---------------------------------------------------------------- auth
+
+def clean_auth(value):
+    if not value:
+        return None
+    auth = str(value).strip()
+    if auth.lower() in ("bearer", "bearer null", "bearer undefined",
+                        "bearer …", "bearer ...", "null", "undefined", "…"):
+        return None
+    return auth if auth else None
+
+
+def resolve_auth(header):
+    auth = clean_auth(header)
+    return (auth, "header") if auth else (None, "none")
+
+
+def clean_label(value, fallback):
+    if not isinstance(value, str):
+        return fallback
+    text = "".join(ch for ch in value.strip() if ch >= " " and ch != "\x7f")
+    if not text:
+        return fallback
+    return text[:MAX_LABEL]
+
+
+# ------------------------------------------------------------ base URL
+
+def normalize_base(raw):
+    '''Validate a user-supplied OpenAI-compatible Base URL.
+
+    Returns a dict with connection details and the API path to append
+    /models and /chat/completions to. A bare host gets /v1; a full base such
+    as https://api.example.com/v1 or https://host/api/v1 is used as given.
+    '''
+    if not isinstance(raw, str):
+        raise ValueError("Base URL is not set: enter it in the slot settings")
+    text = raw.strip()
+    if not text:
+        raise ValueError("Base URL is not set: enter it in the slot settings")
+    if len(text) > 2048:
+        raise ValueError("Base URL is too long")
+    if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        raise ValueError("Base URL contains spaces or control characters")
+    try:
+        parts = urlsplit(text)
+    except ValueError as exc:
+        raise ValueError("invalid Base URL: " + short(exc))
+    scheme = (parts.scheme or "").lower()
+    if scheme not in ("http", "https"):
+        raise ValueError("Base URL must start with http:// or https://")
+    if parts.username is not None or parts.password is not None:
+        raise ValueError("Base URL must not contain a username or password")
+    if parts.query or parts.fragment:
+        raise ValueError("Base URL must not contain a query string (?...) or fragment (#...)")
+    hostname = parts.hostname
+    if not hostname:
+        raise ValueError("Base URL must include a host name")
+    try:
+        port = parts.port
+    except ValueError:
+        raise ValueError("invalid port in Base URL")
+    default_port = 443 if scheme == "https" else 80
+    if port is None:
+        port = default_port
+    if not (1 <= port <= 65535):
+        raise ValueError("invalid port in Base URL")
+    path = quote(parts.path or "", safe="/:@!$&'()*+,;=-._~%")
+    path = path.rstrip("/")
+    if path == "":
+        path = "/v1"
+    host_display = "[" + hostname + "]" if ":" in hostname else hostname
+    if port != default_port:
+        host_display += ":" + str(port)
+    return {
+        "raw": text,
+        "scheme": scheme,
+        "host": hostname,
+        "port": port,
+        "base_path": path,
+        "display": host_display,
+    }
+
+
+# ------------------------------------------------------------ upstream
+
+def short(value, limit=MAX_MSG):
+    text = str(value).strip()
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def retry_after_of(resp):
+    value = resp.getheader("Retry-After")
+    try:
+        return int(str(value).strip()) if value else None
+    except (TypeError, ValueError):
+        return None
+
+
+def make_connection(cfg, timeout):
+    if cfg["scheme"] == "https":
+        return http.client.HTTPSConnection(
+            cfg["host"], cfg["port"], timeout=timeout, context=SSL_CONTEXT
+        )
+    return http.client.HTTPConnection(cfg["host"], cfg["port"], timeout=timeout)
+
+
+def do_request(conn, method, path, body, headers):
+    started = time.monotonic()
+    try:
+        conn.request(method, path, body=body, headers=headers)
+        resp = conn.getresponse()
+        ping_ms = int((time.monotonic() - started) * 1000)
+        data = resp.read()
+        return resp.status, resp.getheader("Content-Type", "application/json"), data, retry_after_of(resp), ping_ms
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
+def upstream_call(cfg, method, path, body, headers, timeout):
+    return do_request(make_connection(cfg, timeout), method, path, body, headers)
+
+
+def read_stream_head(resp, started, limit=8192):
+    '''Read SSE lines up to the first choices/error; never the whole stream.
+    Returns (bytes, monotonic time when the first downstream chunk showed).'''
+    buf = b""
+    first_at = None
+    try:
+        while len(buf) < limit:
+            line = resp.readline()
+            if not line:
+                break
+            stripped = line.strip()
+            if stripped:
+                if stripped.startswith(b"data:"):
+                    if stripped[5:].strip() and first_at is None:
+                        first_at = time.monotonic()
+                elif not stripped.startswith((b":", b"event:", b"id:", b"retry:")):
+                    if first_at is None:
+                        first_at = time.monotonic()
+            buf += line
+            if b'"choices"' in buf or b'"error"' in buf or stripped == b"data: [DONE]":
+                break
+    except (socket.timeout, TimeoutError):
+        pass
+    return buf, first_at
+
+
+def upstream_stream(cfg, path, body, headers, timeout):
+    '''Send a streaming request and return (status, first chunks, retry-after,
+    ping_ms, ttft_ms). Closing the response after the first chunk ends
+    generation, so a slow model costs its time to the first token, not its
+    whole answer.'''
+    started = time.monotonic()
+    conn = make_connection(cfg, timeout)
+    try:
+        conn.request("POST", path, body=body, headers=headers)
+        resp = conn.getresponse()
+        ping_ms = int((time.monotonic() - started) * 1000)
+        retry = retry_after_of(resp)
+        if 200 <= resp.status < 300:
+            data, first_at = read_stream_head(resp, started)
+            ttft_ms = int((first_at - started) * 1000) if first_at is not None else None
+            return resp.status, data, retry, ping_ms, ttft_ms
+        return resp.status, resp.read(), retry, ping_ms, None
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
+def error_message(data):
+    try:
+        obj = json.loads(data)
+    except (ValueError, TypeError):
+        text = data.decode("utf-8", "replace").strip() if isinstance(data, bytes) else str(data)
+        return short(text) if text else None
+    if isinstance(obj, dict):
+        err = obj.get("error")
+        if isinstance(err, dict) and err.get("message"):
+            return short(err["message"])
+        if isinstance(err, str) and err:
+            return short(err)
+        for key in ("message", "detail"):
+            if isinstance(obj.get(key), str) and obj[key]:
+                return short(obj[key])
+    return None
+
+
+def parse_models(data):
+    try:
+        obj = json.loads(data)
+    except (ValueError, TypeError):
+        return []
+    raw = obj
+    if isinstance(obj, dict):
+        raw = obj.get("data") or obj.get("models") or obj.get("items") or []
+    if not isinstance(raw, list):
+        return []
+    ids = []
+    for entry in raw:
+        if isinstance(entry, dict):
+            mid = entry.get("id") or entry.get("name") or entry.get("model")
+        else:
+            mid = entry
+        if isinstance(mid, str):
+            mid = mid.strip()
+            if mid:
+                ids.append(mid)
+    return sorted(set(ids))
+
+
+# --------------------------------------------------------------- state
+
+def state_file(provider):
+    return os.path.join(STATE_DIR, "omalauncher-model-status-" + provider + ".json")
+
+
+def load_state(provider):
+    try:
+        with open(state_file(provider), encoding="utf-8") as statef:
+            obj = json.load(statef)
+        return obj if isinstance(obj, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_state(provider, job_id, obj, force=False):
+    '''Write the state file atomically; skipped once another job owns it.'''
+    with _lock:
+        if not force:
+            current = _jobs.get(provider)
+            if not current or current["id"] != job_id:
+                return False
+        os.makedirs(STATE_DIR, exist_ok=True)
+        path = state_file(provider)
+        tmp = path + ".tmp." + str(os.getpid()) + "." + str(threading.get_ident())
+        with open(tmp, "w", encoding="utf-8") as statef:
+            json.dump(obj, statef, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, path)
+        return True
+
+
+def fresh_state(provider):
+    return {
+        "provider": provider,
+        "label": "Provider",
+        "base_url": None,
+        "state": "idle",
+        "phase": "idle",
+        "started": None,
+        "finished": None,
+        "ts": None,
+        "models": [],
+        "results": {},
+        "message": "",
+        "key_source": "none",
+    }
+
+
+# --------------------------------------------------------------- probe
+
+def stream_error(data):
+    text = data.decode("utf-8", "replace") if isinstance(data, bytes) else str(data)
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("data:"):
+            payload = line[5:].strip()
+            if payload and payload != "[DONE]":
+                msg = error_message(payload.encode())
+                if msg:
+                    return msg
+    return None
+
+
+def probe_payload(model, stream):
+    return {
+        "model": model,
+        "messages": [{"role": "user", "content": "Reply with OK."}],
+        "max_tokens": 8,
+        "stream": stream,
+    }
+
+
+class RateGate:
+    '''One pause shared by every probe of a run: after a 429 the gateway is
+    left alone for Retry-After seconds instead of the other threads hammering
+    it, and the model that hit the limit is retried instead of skipped.'''
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.until = 0.0
+
+    def wait(self):
+        with self.lock:
+            delay = self.until - time.monotonic()
+        if delay > 0:
+            time.sleep(min(delay, 120))
+
+    def pause(self, seconds):
+        try:
+            pause = float(seconds)
+        except (TypeError, ValueError):
+            pause = 10.0
+        with self.lock:
+            self.until = max(self.until, time.monotonic() + min(max(pause, 1), 120))
+
+
+def probe_model(cfg, provider, model, auth, timeout, gate):
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Connection": "close",
+        "User-Agent": USER_AGENT,
+    }
+    if auth:
+        headers["Authorization"] = auth
+    chat_path = cfg["base_path"] + "/chat/completions"
+    attempt_started = time.monotonic()
+    status = None
+    data = b""
+    retry = None
+    streamed = True
+    failure = None
+    ping_ms = None
+    ttft_ms = None
+    for attempt in (1, 2, 3, 4):
+        gate.wait()
+        attempt_started = time.monotonic()
+        try:
+            body = json.dumps(probe_payload(model, True)).encode()
+            status, data, retry, ping_ms, ttft_ms = upstream_stream(cfg, chat_path, body, headers, timeout)
+            failure = None
+        except Exception as exc:
+            ping_ms = None
+            ttft_ms = None
+            failure = exc
+            if isinstance(exc, (socket.timeout, TimeoutError)):
+                break
+            if attempt < 2:
+                time.sleep(0.5)
+                continue
+            break
+        if status == 429 and attempt < 4:
+            gate.pause(retry or 10)
+            print("429 " + provider + " retry=" + str(retry), flush=True)
+            continue
+        break
+    # Some upstreams reject streaming for a model; ask without it once.
+    if failure is None and status in (400, 415, 422):
+        streamed = False
+        gate.wait()
+        attempt_started = time.monotonic()
+        try:
+            body = json.dumps(probe_payload(model, False)).encode()
+            status, _ctype, data, retry, ping_ms = upstream_call(
+                cfg, "POST", chat_path, body, headers, timeout
+            )
+            # No SSE stream: the first token arrives with the whole JSON reply.
+            ttft_ms = int((time.monotonic() - attempt_started) * 1000)
+            if status == 429:
+                gate.pause(retry or 10)
+        except Exception as exc:
+            ping_ms = None
+            ttft_ms = None
+            failure = exc
+    elapsed = int((time.monotonic() - attempt_started) * 1000)
+    result = {"model": model, "state": "unknown", "code": 0, "ms": elapsed,
+              "ping_ms": ping_ms, "ttft_ms": ttft_ms, "msg": ""}
+    if failure is not None:
+        if isinstance(failure, (socket.timeout, TimeoutError)):
+            result["msg"] = "no answer in " + str(int(timeout)) + " s"
+        else:
+            result["msg"] = "connection error: " + short(failure)
+        return result
+    if status is None:
+        result["msg"] = "no answer"
+        return result
+    result["code"] = status
+    msg = stream_error(data) if streamed and 200 <= status < 300 else error_message(data)
+    if 200 <= status < 300:
+        if streamed:
+            if b'"choices"' in data and b'"error"' not in data:
+                result["state"] = "ok"
+                result["msg"] = ""
+            elif b'"error"' in data:
+                result["state"] = "fail"
+                result["msg"] = msg or "error in stream"
+            else:
+                result["msg"] = "no data in " + str(int(timeout)) + " s"
+            return result
+        try:
+            obj = json.loads(data)
+        except (ValueError, TypeError):
+            obj = None
+        choices = obj.get("choices") if isinstance(obj, dict) else None
+        if choices:
+            result["state"] = "ok"
+            result["msg"] = ""
+        else:
+            result["state"] = "fail"
+            result["msg"] = msg or "response without choices"
+        return result
+    if status == 401:
+        result["msg"] = "key rejected (HTTP 401)" + (" · " + msg if msg else "")
+        result["fatal"] = True
+        return result
+    if status == 403:
+        # A gateway can refuse a single model for this key; that is the
+        # model being unavailable, not necessarily the key being wrong.
+        result["state"] = "fail"
+        result["msg"] = "key has no access (HTTP 403)" + (" · " + msg if msg else "")
+        return result
+    if status == 402:
+        result["msg"] = "no quota or credit (HTTP 402)" + (" · " + msg if msg else "")
+        result["fatal"] = True
+        return result
+    if status == 429:
+        result["msg"] = "rate limit (HTTP 429)" + (" · " + msg if msg else "")
+        return result
+    result["state"] = "fail"
+    result["msg"] = "HTTP " + str(status) + (" · " + msg if msg else "")
+    return result
+
+
+def probe_all(provider, job_id, cancel, auth, cfg, state, ids):
+    results = {}
+    fatal = None
+    stop = False
+    state["results"] = results
+    queue = iter(ids)
+    workers = min(cfg["concurrency"], max(1, len(ids)))
+    gate = RateGate()
+    pool = ThreadPoolExecutor(max_workers=workers)
+    pending = set()
+
+    def submit_next():
+        try:
+            model = next(queue)
+        except StopIteration:
+            return False
+        pending.add(pool.submit(probe_model, cfg, provider, model, auth, PROBE_TIMEOUT, gate))
+        return True
+
+    for _ in range(min(workers, len(ids))):
+        submit_next()
+    while pending and not stop and not cancel.is_set():
+        done, pending = wait(pending, timeout=0.5, return_when=FIRST_COMPLETED)
+        for future in done:
+            try:
+                result = future.result()
+            except Exception as exc:
+                result = {"model": "?", "state": "unknown", "code": 0, "ms": 0,
+                          "msg": "check error: " + short(exc)}
+            if cancel.is_set():
+                stop = True
+                break
+            if result.get("model") != "?":
+                results[result["model"]] = result
+            if result.get("fatal"):
+                fatal = result["msg"]
+                stop = True
+            write_state(provider, job_id, state)
+            if stop:
+                break
+        if stop or cancel.is_set():
+            break
+        while len(pending) < workers and submit_next():
+            pass
+    pool.shutdown(wait=False, cancel_futures=True)
+    if cancel.is_set():
+        return
+    state["finished"] = int(time.time())
+    state["ts"] = state["finished"]
+    if fatal is not None:
+        state["state"] = "error"
+        state["message"] = fatal
+    else:
+        state["state"] = "done"
+        state["message"] = ""
+    write_state(provider, job_id, state)
+
+
+def probe_worker(provider, job_id, cancel, auth, key_source, cfg, label, list_only=False):
+    old = load_state(provider)
+    same_base = old.get("base_url") == cfg["raw"]
+    old_models = old.get("models") if same_base and isinstance(old.get("models"), list) else []
+    old_results = old.get("results") if same_base and isinstance(old.get("results"), dict) else {}
+    old_ts = old.get("ts") if same_base else None
+    state = {
+        "provider": provider,
+        "label": label,
+        "base_url": cfg["raw"],
+        "state": "running",
+        "phase": "list",
+        "started": int(time.time()),
+        "finished": None,
+        "ts": old_ts,
+        "models": old_models,
+        "results": old_results,
+        "message": "",
+        "key_source": key_source,
+    }
+    if not write_state(provider, job_id, state) or cancel.is_set():
+        return
+    headers = {"Accept": "application/json", "Connection": "close", "User-Agent": USER_AGENT}
+    if auth:
+        headers["Authorization"] = auth
+    started = time.monotonic()
+    status = None
+    data = b""
+    retry = None
+    list_failure = None
+    models_path = cfg["base_path"] + "/models"
+    for attempt in (1, 2):
+        try:
+            status, _ctype, data, retry, _ping = upstream_call(
+                cfg, "GET", models_path, None, headers, LIST_TIMEOUT
+            )
+            list_failure = None
+        except Exception as exc:
+            list_failure = exc
+            if attempt == 1:
+                time.sleep(1)
+                continue
+            break
+        if status == 429 and attempt == 1:
+            time.sleep(min(max(retry or 10, 1), 120))
+            continue
+        break
+    if list_failure is not None:
+        state.update({
+            "state": "error",
+            "finished": int(time.time()),
+            "message": "provider unreachable (" + cfg["display"] + "): " + short(list_failure),
+        })
+        write_state(provider, job_id, state)
+        return
+    msg = error_message(data)
+    if status == 401:
+        state.update({
+            "state": "error",
+            "finished": int(time.time()),
+            "message": "key rejected (HTTP 401)" + (" · " + msg if msg else ""),
+        })
+        write_state(provider, job_id, state)
+        return
+    if status == 403:
+        state.update({
+            "state": "error",
+            "finished": int(time.time()),
+            "message": "access forbidden (HTTP 403)" + (" · " + msg if msg else ""),
+        })
+        write_state(provider, job_id, state)
+        return
+    if status == 402:
+        state.update({
+            "state": "error",
+            "finished": int(time.time()),
+            "message": "no quota or credit (HTTP 402)" + (" · " + msg if msg else ""),
+        })
+        write_state(provider, job_id, state)
+        return
+    if status == 429:
+        state.update({
+            "state": "error",
+            "finished": int(time.time()),
+            "message": "rate limit (HTTP 429)" + (" · " + msg if msg else ""),
+        })
+        write_state(provider, job_id, state)
+        return
+    if not (200 <= status < 300):
+        state.update({
+            "state": "error",
+            "finished": int(time.time()),
+            "message": "model list: HTTP " + str(status) + (" · " + msg if msg else ""),
+        })
+        write_state(provider, job_id, state)
+        return
+    models = parse_models(data)
+    if not models:
+        state.update({
+            "state": "error",
+            "finished": int(time.time()),
+            "message": "server returned an empty model list" + (" · " + msg if msg else ""),
+        })
+        write_state(provider, job_id, state)
+        return
+    if list_only:
+        # Only refresh GET <base>/models; keep the previous probe results for
+        # models that are still listed so the counters stay meaningful.
+        kept = {m: old_results[m] for m in models if m in old_results}
+        state.update({
+            "state": "done",
+            "phase": "list",
+            "finished": int(time.time()),
+            "models": models,
+            "results": kept,
+            "ts": int(time.time()),
+            "message": "",
+        })
+        write_state(provider, job_id, state)
+        print("list " + provider + " took " + str(int(time.monotonic() - started)) + " s", flush=True)
+        return
+    state.update({
+        "state": "running",
+        "phase": "probe",
+        "models": models,
+        "results": {},
+        "ts": int(time.time()),
+        "message": "",
+    })
+    if not write_state(provider, job_id, state):
+        return
+    if cancel.is_set():
+        return
+    probe_all(provider, job_id, cancel, auth, cfg, state, models)
+    print("probe " + provider + " " + job_id + " took " + str(int(time.monotonic() - started)) + " s", flush=True)
+
+
+def run_job(provider, job, auth, key_source, cfg, label, list_only):
+    try:
+        probe_worker(provider, job["id"], job["cancel"], auth, key_source, cfg, label, list_only)
+    finally:
+        with _lock:
+            if _jobs.get(provider) is job:
+                job["done"] = True
+
+
+def start_probe(provider, auth_header, list_only, cfg, label, concurrency):
+    auth, key_source = resolve_auth(auth_header)
+    cfg = dict(cfg)
+    cfg["concurrency"] = concurrency
+    with _lock:
+        previous = _jobs.get(provider)
+        if previous:
+            same_target = previous.get("base_url") == cfg["raw"]
+            if list_only and same_target and not previous.get("done", False):
+                # A list refresh must not cancel a full probe already in
+                # progress; a repeated refresh can share a running list job.
+                return previous["id"]
+            previous["cancel"].set()
+        job_id = provider + "-" + str(time.time_ns())
+        job = {
+            "id": job_id,
+            "cancel": threading.Event(),
+            "list_only": list_only,
+            "done": False,
+            "base_url": cfg["raw"],
+        }
+        _jobs[provider] = job
+    threading.Thread(
+        target=run_job,
+        args=(provider, job, auth, key_source, cfg, label, list_only),
+        daemon=True,
+    ).start()
+    return job_id
+
+
+def stop_probe(provider):
+    with _lock:
+        job = _jobs.pop(provider, None)
+        active = bool(job) and not job.get("done", False)
+        if job:
+            job["cancel"].set()
+        state = load_state(provider)
+        running = state.get("state") == "running"
+        if not active and not running:
+            return False
+        if not state:
+            state = fresh_state(provider)
+        state["state"] = "done"
+        state["finished"] = int(time.time())
+        state["message"] = "check stopped"
+        write_state(provider, None, state, force=True)
+        return True
+
+
+# ------------------------------------------------------------- handler
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):
+        if os.environ.get("MODEL_STATUS_DEBUG"):
+            sys.stderr.write(time.strftime("%H:%M:%S ") + (fmt % args) + "\n")
+            sys.stderr.flush()
+
+    def do_GET(self):
+        self.handle_request()
+
+    def do_POST(self):
+        self.handle_request()
+
+    def send_bytes(self, status, data, content_type="application/json"):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def send_json(self, status, obj):
+        self.send_bytes(status, json.dumps(obj, ensure_ascii=False).encode())
+
+    def send_error_json(self, status, code, msg):
+        # Top-level "err" is what the widget shows as the request error.
+        self.send_json(status, {"ok": False, "err": msg, "error": {"message": msg, "code": code}})
+
+    def read_json(self):
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            return None
+        if length < 0 or length > 100000:
+            return None
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            obj = json.loads(raw)
+        except (ValueError, TypeError):
+            return None
+        return obj if isinstance(obj, dict) else None
+
+    def parse_slot(self, body):
+        if body is None:
+            self.send_error_json(400, "proxy_bad_json", "request body must be a JSON object")
+            return None
+        provider = body.get("provider")
+        if provider not in SLOTS:
+            self.send_error_json(400, "proxy_bad_provider", "unknown provider slot (expected p1, p2 or p3)")
+            return None
+        return provider
+
+    def parse_concurrency(self, value):
+        try:
+            n = int(value)
+        except (TypeError, ValueError):
+            return PROBE_CONCURRENCY
+        return max(1, min(16, n))
+
+    def handle_request(self):
+        try:
+            client = ipaddress.ip_address(self.client_address[0])
+        except ValueError:
+            return
+        if not (client.is_loopback or client.is_private):
+            self.send_error_json(403, "proxy_local_only", "proxy: local clients only")
+            return
+        parsed = urlsplit(self.path)
+        path = parsed.path
+        if self.command == "GET" and path == "/health":
+            providers = {}
+            for slot in SLOTS:
+                state = load_state(slot)
+                job = _jobs.get(slot)
+                providers[slot] = {
+                    "label": state.get("label"),
+                    "base_url": state.get("base_url"),
+                    "state": state.get("state", "idle"),
+                    "running": bool(job) and not job.get("done", False),
+                }
+            self.send_json(200, {
+                "ok": True,
+                "service": "model-status-proxy",
+                "version": PROXY_VERSION,
+                "pid": os.getpid(),
+                "slots": list(SLOTS),
+                "providers": providers,
+            })
+            return
+        if self.command == "GET" and path.startswith("/state/"):
+            provider = path[len("/state/"):]
+            if provider not in SLOTS:
+                self.send_error_json(404, "proxy_unknown_provider", "unknown provider slot")
+                return
+            self.send_json(200, load_state(provider) or fresh_state(provider))
+            return
+        if self.command == "POST" and path == "/probe":
+            body = self.read_json()
+            provider = self.parse_slot(body)
+            if provider is None:
+                return
+            try:
+                cfg = normalize_base(body.get("baseUrl"))
+            except ValueError as exc:
+                self.send_error_json(400, "proxy_bad_base_url", str(exc))
+                return
+            label = clean_label(body.get("label"), provider)
+            list_only = body.get("listOnly") is True
+            concurrency = self.parse_concurrency(body.get("concurrency"))
+            job = start_probe(provider, self.headers.get("Authorization"), list_only, cfg, label, concurrency)
+            self.send_json(200, {"ok": True, "provider": provider, "job": job})
+            return
+        if self.command == "POST" and path == "/probe/stop":
+            body = self.read_json()
+            provider = self.parse_slot(body)
+            if provider is None:
+                return
+            stopped = stop_probe(provider)
+            self.send_json(200, {"ok": True, "provider": provider, "stopped": stopped})
+            return
+        self.send_error_json(404, "proxy_not_allowed", "proxy: path not allowed")
+
+
+def ensure_state_files():
+    os.makedirs(STATE_DIR, exist_ok=True)
+    for provider in SLOTS:
+        if not os.path.exists(state_file(provider)):
+            write_state(provider, None, fresh_state(provider), force=True)
+
+
+def ensure_cert():
+    '''Create a loopback-only TLS certificate on first start and publish its
+    SHA-256 pin as JSON; the widget reads it with `file` and passes it to
+    `post(..., pin: ...)`. The private key never leaves the phone's cache.'''
+    os.makedirs(BASE, exist_ok=True)
+    if not (os.path.exists(CERT) and os.path.exists(KEY)):
+        subprocess.run(
+            [
+                "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+                "-keyout", KEY, "-out", CERT, "-days", "3650",
+                "-subj", "/CN=127.0.0.1",
+                "-addext", "subjectAltName=IP:127.0.0.1",
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            os.chmod(KEY, 0o600)
+        except OSError:
+            pass
+    with open(CERT, encoding="utf-8") as certf:
+        der = ssl.PEM_cert_to_DER_cert(certf.read())
+    digest = hashlib.sha256(der).hexdigest().upper()
+    pin = ":".join(digest[i:i + 2] for i in range(0, len(digest), 2))
+    tmp = PIN_FILE + ".tmp." + str(os.getpid())
+    with open(tmp, "w", encoding="utf-8") as pinf:
+        json.dump({"pin": pin}, pinf, separators=(",", ":"))
+    os.replace(tmp, PIN_FILE)
+    return pin
+
+
+def main():
+    try:
+        ensure_cert()
+    except Exception as exc:
+        raise SystemExit("proxy certificate: " + short(exc))
+    try:
+        server = ThreadingHTTPServer((HOST, PORT), Handler)
+    except OSError:
+        # Another instance already serves the port; leave it running and exit
+        # quietly so a widget stream source does not show an error.
+        return
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(CERT, KEY)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    ensure_state_files()
+    # Only the instance that owns the port may clear state left "running"
+    # by a proxy process that died while probing.
+    for provider in SLOTS:
+        state = load_state(provider)
+        if state.get("state") == "running":
+            state["state"] = "done"
+            state["finished"] = int(time.time())
+            state["message"] = "check interrupted: proxy restarted"
+            write_state(provider, None, state, force=True)
+    print("proxy ready https://" + HOST + ":" + str(PORT), flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
+"""
+  source proxyWatchdog = cmd("python -I -c " + sh(proxyWatchdogScript) + " " + sh(proxySource)) every 10s timeout 10s status
+  source proxyPin = file("~/.cache/omalauncher-model-status-proxy/pin.json") json
+  source a = file("~/.cache/omalauncher-model-status-p1.json") json
+  source b = file("~/.cache/omalauncher-model-status-p2.json") json
+  source c = file("~/.cache/omalauncher-model-status-p3.json") json
+  source now = clock every 1s
+
+  when page > 2 { page = 2 }
+  when page < 0 { page = 0 }
+
+  on a first {
+    if value != null && value.state == "done" && value.phase == "probe" && (value.message == null || value.message == "") && value.finished != null && value.finished > historyAt1 {
+      let ms = value.models ?? []
+      let rst = value.results ?? {}
+      let okc = count(ms, m => rst[m] != null && rst[m].state == "ok")
+      let pct = len(ms) > 0 ? round(okc / len(ms) * 100) : 0
+      historyAt1 = value.finished
+      history1 = drop(history1 + [pct], max(0, len(history1) + 1 - 48))
+    }
+  }
+  on b first {
+    if value != null && value.state == "done" && value.phase == "probe" && (value.message == null || value.message == "") && value.finished != null && value.finished > historyAt2 {
+      let ms = value.models ?? []
+      let rst = value.results ?? {}
+      let okc = count(ms, m => rst[m] != null && rst[m].state == "ok")
+      let pct = len(ms) > 0 ? round(okc / len(ms) * 100) : 0
+      historyAt2 = value.finished
+      history2 = drop(history2 + [pct], max(0, len(history2) + 1 - 48))
+    }
+  }
+  on c first {
+    if value != null && value.state == "done" && value.phase == "probe" && (value.message == null || value.message == "") && value.finished != null && value.finished > historyAt3 {
+      let ms = value.models ?? []
+      let rst = value.results ?? {}
+      let okc = count(ms, m => rst[m] != null && rst[m].state == "ok")
+      let pct = len(ms) > 0 ? round(okc / len(ms) * 100) : 0
+      historyAt3 = value.finished
+      history3 = drop(history3 + [pct], max(0, len(history3) + 1 - 48))
+    }
+  }
+
+  // Any state update answers a pending action; the 8 s deadline is a fallback
+  // for a post that never answered or a proxy job that left no state change.
+  on a {
+    if value != null && value.state == "done" && value.phase == "probe" && (value.message == null || value.message == "") && value.finished != null && value.finished > historyAt1 {
+      let ms = value.models ?? []
+      let rst = value.results ?? {}
+      let okc = count(ms, m => rst[m] != null && rst[m].state == "ok")
+      let pct = len(ms) > 0 ? round(okc / len(ms) * 100) : 0
+      historyAt1 = value.finished
+      history1 = drop(history1 + [pct], max(0, len(history1) + 1 - 48))
+    }
+    busy1 = 0
+  }
+  on b {
+    if value != null && value.state == "done" && value.phase == "probe" && (value.message == null || value.message == "") && value.finished != null && value.finished > historyAt2 {
+      let ms = value.models ?? []
+      let rst = value.results ?? {}
+      let okc = count(ms, m => rst[m] != null && rst[m].state == "ok")
+      let pct = len(ms) > 0 ? round(okc / len(ms) * 100) : 0
+      historyAt2 = value.finished
+      history2 = drop(history2 + [pct], max(0, len(history2) + 1 - 48))
+    }
+    busy2 = 0
+  }
+  on c {
+    if value != null && value.state == "done" && value.phase == "probe" && (value.message == null || value.message == "") && value.finished != null && value.finished > historyAt3 {
+      let ms = value.models ?? []
+      let rst = value.results ?? {}
+      let okc = count(ms, m => rst[m] != null && rst[m].state == "ok")
+      let pct = len(ms) > 0 ? round(okc / len(ms) * 100) : 0
+      historyAt3 = value.finished
+      history3 = drop(history3 + [pct], max(0, len(history3) + 1 - 48))
+    }
+    busy3 = 0
+  }
+  on req1 {
+    if value != null && (value.ok == false || value.code == null || value.code < 200 || value.code >= 300 || (value.out != null && value.out.ok == false)) {
+      busy1 = 0
+    }
+  }
+  on req2 {
+    if value != null && (value.ok == false || value.code == null || value.code < 200 || value.code >= 300 || (value.out != null && value.out.ok == false)) {
+      busy2 = 0
+    }
+  }
+  on req3 {
+    if value != null && (value.ok == false || value.code == null || value.code < 200 || value.code >= 300 || (value.out != null && value.out.ok == false)) {
+      busy3 = 0
+    }
+  }
+  when busy1 > 0 && now != null && now > busy1 { busy1 = 0 }
+  when busy2 > 0 && now != null && now > busy2 { busy2 = 0 }
+  when busy3 > 0 && now != null && now > busy3 { busy3 = 0 }
+
+  let certPin = proxyPin != null && proxyPin.pin != null ? proxyPin.pin : ""
+  let proxyUp = proxyWatchdog != null && proxyWatchdog.ok == true
+  let proxyReady = proxyUp && certPin != ""
+  let proxyTint = proxyWatchdog == null ? muted : proxyUp ? green : red
+
+  // ---------------------------------------------------------------- slot 1
+  let urlT1 = trim(base1)
+  let on1 = urlT1 != ""
+  let nameRaw1 = trim(label1)
+  let disp1 = nameRaw1 == "" ? str.slot(1) : nameRaw1
+  let tab1 = len(disp1) > 10 ? sub(disp1, 0, 9) + "…" : disp1
+  let urlParts1 = split(urlT1, "://")
+  let hostRaw1 = len(urlParts1) > 1 ? urlParts1[1] : urlT1
+  let host1 = on1 ? join(split(hostRaw1, "/").take(1), "/") : str.urlNotSet
+  let match1 = a != null && on1 && a.base_url == urlT1
+  let models1 = match1 && a.models != null ? a.models : []
+  let results1 = match1 && a.results != null ? a.results : {}
+  let total1 = len(models1)
+  let okModels1 = models1.filter(m => results1[m] != null && results1[m].state == "ok")
+  let failModels1 = models1.filter(m => results1[m] != null && results1[m].state == "fail")
+  let unknownModels1 = models1.filter(m => results1[m] != null && results1[m].state != "ok" && results1[m].state != "fail")
+  let untestedModels1 = models1.filter(m => results1[m] == null)
+  let problemModels1 = failModels1 + unknownModels1
+  let ok1 = len(okModels1)
+  let bad1 = len(failModels1)
+  let unkCount1 = len(unknownModels1)
+  let untestedCount1 = len(untestedModels1)
+  let problemCount1 = len(problemModels1)
+  let checked1 = total1 - untestedCount1
+  let progress1 = total1 > 0 ? checked1 / total1 * 100 : 0
+  let run1 = match1 && a.state == "running"
+  let phase1 = match1 && a.phase != null ? a.phase : ""
+  let msg1 = match1 && a.message != null && a.message != "" ? a.message : ""
+  let err1 = match1 && a.state == "error" && a.message != null && a.message != "" ? a.message : null
+  let age1 = match1 && a.ts != null && now != null ? fmtAgo(a.ts, now) : null
+  let keyOk1 = key1 != null
+  let src1 = key1 != null ? str.onPhone : str.notSet
+  let errLow1 = err1 == null ? "" : lower(err1)
+  let errDesc1 = err1 == null ? null :
+    contains(errLow1, "ключ отклон") || contains(errLow1, "key rejected") || contains(errLow1, "401") ? str.checkErrAuth :
+    contains(errLow1, "403") ? str.checkErr403 :
+    contains(errLow1, "квот") || contains(errLow1, "оплат") || contains(errLow1, "quota") || contains(errLow1, "credit") || contains(errLow1, "402") ? str.checkErrQuota :
+    contains(errLow1, "лимит") || contains(errLow1, "rate limit") || contains(errLow1, "429") ? str.checkErrLimit :
+    contains(errLow1, "нет связи") || contains(errLow1, "unreachable") || contains(errLow1, "connection") || contains(errLow1, "handshake") || contains(errLow1, "timed out") || contains(errLow1, "timeout") || contains(errLow1, "соединен") || contains(errLow1, "сертификат") ? str.checkErrUnreachable :
+    contains(errLow1, "пустой список") || contains(errLow1, "empty model list") ? str.checkErrEmpty :
+    contains(errLow1, "список моделей") || contains(errLow1, "model list") ? str.checkErrList :
+    str.checkErrGeneric
+  let errCopy1 = err1 == null ? "" : str.errCopy(disp1, err1, errDesc1 ?? "")
+  let reqFail1 = req1 != null && (req1.ok == false || req1.code == null || req1.code < 200 || req1.code >= 300 || (req1.out != null && req1.out.ok == false))
+  let postErrRaw1 = !reqFail1 ? null : (req1.out != null && req1.out.err != null && req1.out.err != "" ? req1.out.err : req1.err != null && req1.err != "" ? req1.err : req1.code == -1 || req1.code == null ? str.postErrNoProxy : str.httpCode(req1.code))
+  let postErr1 = reqFail1 ? postErrRaw1 : null
+  let postErrCode1 = req1 != null && req1.code != null ? req1.code : 0
+  let postLow1 = postErr1 == null ? "" : lower(postErr1)
+  let postErrDesc1 = postErr1 == null ? null :
+    postErrCode1 == 400 || contains(postLow1, "base url") || contains(postLow1, "адрес api") || contains(postLow1, "порт") || contains(postLow1, "хост") ? str.postDescBase :
+    contains(postLow1, "слот") || contains(postLow1, "slot") ? str.postDescSlot :
+    str.postDescProxy
+  let postCopy1 = postErr1 == null ? "" : str.postCopy(disp1, postErr1, postErrDesc1 ?? "")
+  let problemCopy1 = join(problemModels1.map(m => str.problemCopy(m, results1[m].msg != null && results1[m].msg != "" ? results1[m].msg : str.noAnswer, results1[m].code ?? 0,
+    results1[m].code == 404 ? str.desc404 :
+    results1[m].code == 401 ? str.desc401 :
+    results1[m].code == 402 ? str.desc402 :
+    results1[m].code == 403 ? str.desc403 :
+    results1[m].code == 429 ? str.desc429 :
+    results1[m].code >= 500 ? str.desc5xx(results1[m].code) :
+    results1[m].code >= 400 ? str.desc4xx :
+    contains(lower(results1[m].msg ?? ""), "no answer") || contains(lower(results1[m].msg ?? ""), "нет ответа") || contains(lower(results1[m].msg ?? ""), "no data") || contains(lower(results1[m].msg ?? ""), "нет данных") || contains(lower(results1[m].msg ?? ""), "timeout") || contains(lower(results1[m].msg ?? ""), "timed out") ? str.descTimeout :
+    contains(lower(results1[m].msg ?? ""), "connection") || contains(lower(results1[m].msg ?? ""), "соединен") ? str.descConnect :
+    contains(lower(results1[m].msg ?? ""), "stream") || contains(lower(results1[m].msg ?? ""), "поток") ? str.descStream :
+    str.descNoAnswer)), "\n")
+  let errorReport1 = join([
+    str.reportTitle(disp1),
+    err1 != null ? str.providerErrLine(err1) : "",
+    errDesc1 != null ? str.explanationLine(errDesc1) : "",
+    postErr1 != null ? str.proxyErrLine(postErr1) : "",
+    len(problemModels1) > 0 ? str.modelErrorsIntro(problemCopy1) : ""
+  ].filter(s => s != ""), "\n")
+  let hasErrors1 = err1 != null || postErr1 != null || len(problemModels1) > 0
+  let errorCount1 = (err1 != null ? 1 : 0) + (postErr1 != null ? 1 : 0) + len(problemModels1)
+  let ms1 = okModels1.filter(m => (results1[m].ttft_ms ?? results1[m].ms) != null && (results1[m].ttft_ms ?? results1[m].ms) >= 0).map(m => results1[m].ttft_ms ?? results1[m].ms).sortBy(v => v)
+  let minMs1 = len(ms1) > 0 ? min(ms1) : 0
+  let maxMs1 = len(ms1) > 0 ? max(ms1) : 0
+  let avgMs1 = len(ms1) > 0 ? avg(ms1) : 0
+  let latBuckets1 = [
+    count(ms1, v => v < 1000),
+    count(ms1, v => v >= 1000 && v < 3000),
+    count(ms1, v => v >= 3000 && v < 6000),
+    count(ms1, v => v >= 6000 && v < 10000),
+    count(ms1, v => v >= 10000)
+  ]
+  let rows1 = models1.map(m => {
+    m: m,
+    r: results1[m],
+    st: results1[m] == null ? "untested" : results1[m].state == "ok" ? "ok" : results1[m].state == "fail" ? "fail" : "unknown",
+    score: (results1[m] == null ? 3 : results1[m].state == "fail" ? 0 : results1[m].state == "ok" ? 2 : 1) * 10000000 - (results1[m] != null ? (results1[m].ttft_ms ?? results1[m].ms ?? 0) : 0)
+  }).sortBy(x => x.score)
+  let checked1 = total1 - untestedCount1
+  let stateTint1 = !on1 ? muted : run1 ? yellow : err1 != null || postErr1 != null ? red : msg1 != "" ? yellow : total1 == 0 || checked1 == 0 ? muted : ok1 == total1 ? green : ok1 > 0 ? yellow : red
+  let short1 = !on1 ? str.statusOff : run1 ? str.statusRun : err1 != null || postErr1 != null ? str.statusErr : msg1 != "" ? str.statusStop : total1 == 0 || checked1 == 0 ? str.statusIdle : ok1 == total1 ? str.statusOk : ok1 > 0 ? str.statusPartial : str.statusAlert
+
+  // ---------------------------------------------------------------- slot 2
+  let urlT2 = trim(base2)
+  let on2 = urlT2 != ""
+  let nameRaw2 = trim(label2)
+  let disp2 = nameRaw2 == "" ? str.slot(2) : nameRaw2
+  let tab2 = len(disp2) > 10 ? sub(disp2, 0, 9) + "…" : disp2
+  let urlParts2 = split(urlT2, "://")
+  let hostRaw2 = len(urlParts2) > 1 ? urlParts2[1] : urlT2
+  let host2 = on2 ? join(split(hostRaw2, "/").take(1), "/") : str.urlNotSet
+  let match2 = b != null && on2 && b.base_url == urlT2
+  let models2 = match2 && b.models != null ? b.models : []
+  let results2 = match2 && b.results != null ? b.results : {}
+  let total2 = len(models2)
+  let okModels2 = models2.filter(m => results2[m] != null && results2[m].state == "ok")
+  let failModels2 = models2.filter(m => results2[m] != null && results2[m].state == "fail")
+  let unknownModels2 = models2.filter(m => results2[m] != null && results2[m].state != "ok" && results2[m].state != "fail")
+  let untestedModels2 = models2.filter(m => results2[m] == null)
+  let problemModels2 = failModels2 + unknownModels2
+  let ok2 = len(okModels2)
+  let bad2 = len(failModels2)
+  let unkCount2 = len(unknownModels2)
+  let untestedCount2 = len(untestedModels2)
+  let problemCount2 = len(problemModels2)
+  let checked2 = total2 - untestedCount2
+  let progress2 = total2 > 0 ? checked2 / total2 * 100 : 0
+  let run2 = match2 && b.state == "running"
+  let phase2 = match2 && b.phase != null ? b.phase : ""
+  let msg2 = match2 && b.message != null && b.message != "" ? b.message : ""
+  let err2 = match2 && b.state == "error" && b.message != null && b.message != "" ? b.message : null
+  let age2 = match2 && b.ts != null && now != null ? fmtAgo(b.ts, now) : null
+  let keyOk2 = key2 != null
+  let src2 = key2 != null ? str.onPhone : str.notSet
+  let errLow2 = err2 == null ? "" : lower(err2)
+  let errDesc2 = err2 == null ? null :
+    contains(errLow2, "ключ отклон") || contains(errLow2, "key rejected") || contains(errLow2, "401") ? str.checkErrAuth :
+    contains(errLow2, "403") ? str.checkErr403 :
+    contains(errLow2, "квот") || contains(errLow2, "оплат") || contains(errLow2, "quota") || contains(errLow2, "credit") || contains(errLow2, "402") ? str.checkErrQuota :
+    contains(errLow2, "лимит") || contains(errLow2, "rate limit") || contains(errLow2, "429") ? str.checkErrLimit :
+    contains(errLow2, "нет связи") || contains(errLow2, "unreachable") || contains(errLow2, "connection") || contains(errLow2, "handshake") || contains(errLow2, "timed out") || contains(errLow2, "timeout") || contains(errLow2, "соединен") || contains(errLow2, "сертификат") ? str.checkErrUnreachable :
+    contains(errLow2, "пустой список") || contains(errLow2, "empty model list") ? str.checkErrEmpty :
+    contains(errLow2, "список моделей") || contains(errLow2, "model list") ? str.checkErrList :
+    str.checkErrGeneric
+  let errCopy2 = err2 == null ? "" : str.errCopy(disp2, err2, errDesc2 ?? "")
+  let reqFail2 = req2 != null && (req2.ok == false || req2.code == null || req2.code < 200 || req2.code >= 300 || (req2.out != null && req2.out.ok == false))
+  let postErrRaw2 = !reqFail2 ? null : (req2.out != null && req2.out.err != null && req2.out.err != "" ? req2.out.err : req2.err != null && req2.err != "" ? req2.err : req2.code == -1 || req2.code == null ? str.postErrNoProxy : str.httpCode(req2.code))
+  let postErr2 = reqFail2 ? postErrRaw2 : null
+  let postErrCode2 = req2 != null && req2.code != null ? req2.code : 0
+  let postLow2 = postErr2 == null ? "" : lower(postErr2)
+  let postErrDesc2 = postErr2 == null ? null :
+    postErrCode2 == 400 || contains(postLow2, "base url") || contains(postLow2, "адрес api") || contains(postLow2, "порт") || contains(postLow2, "хост") ? str.postDescBase :
+    contains(postLow2, "слот") || contains(postLow2, "slot") ? str.postDescSlot :
+    str.postDescProxy
+  let postCopy2 = postErr2 == null ? "" : str.postCopy(disp2, postErr2, postErrDesc2 ?? "")
+  let problemCopy2 = join(problemModels2.map(m => str.problemCopy(m, results2[m].msg != null && results2[m].msg != "" ? results2[m].msg : str.noAnswer, results2[m].code ?? 0,
+    results2[m].code == 404 ? str.desc404 :
+    results2[m].code == 401 ? str.desc401 :
+    results2[m].code == 402 ? str.desc402 :
+    results2[m].code == 403 ? str.desc403 :
+    results2[m].code == 429 ? str.desc429 :
+    results2[m].code >= 500 ? str.desc5xx(results2[m].code) :
+    results2[m].code >= 400 ? str.desc4xx :
+    contains(lower(results2[m].msg ?? ""), "no answer") || contains(lower(results2[m].msg ?? ""), "нет ответа") || contains(lower(results2[m].msg ?? ""), "no data") || contains(lower(results2[m].msg ?? ""), "нет данных") || contains(lower(results2[m].msg ?? ""), "timeout") || contains(lower(results2[m].msg ?? ""), "timed out") ? str.descTimeout :
+    contains(lower(results2[m].msg ?? ""), "connection") || contains(lower(results2[m].msg ?? ""), "соединен") ? str.descConnect :
+    contains(lower(results2[m].msg ?? ""), "stream") || contains(lower(results2[m].msg ?? ""), "поток") ? str.descStream :
+    str.descNoAnswer)), "\n")
+  let errorReport2 = join([
+    str.reportTitle(disp2),
+    err2 != null ? str.providerErrLine(err2) : "",
+    errDesc2 != null ? str.explanationLine(errDesc2) : "",
+    postErr2 != null ? str.proxyErrLine(postErr2) : "",
+    len(problemModels2) > 0 ? str.modelErrorsIntro(problemCopy2) : ""
+  ].filter(s => s != ""), "\n")
+  let hasErrors2 = err2 != null || postErr2 != null || len(problemModels2) > 0
+  let errorCount2 = (err2 != null ? 1 : 0) + (postErr2 != null ? 1 : 0) + len(problemModels2)
+  let ms2 = okModels2.filter(m => (results2[m].ttft_ms ?? results2[m].ms) != null && (results2[m].ttft_ms ?? results2[m].ms) >= 0).map(m => results2[m].ttft_ms ?? results2[m].ms).sortBy(v => v)
+  let minMs2 = len(ms2) > 0 ? min(ms2) : 0
+  let maxMs2 = len(ms2) > 0 ? max(ms2) : 0
+  let avgMs2 = len(ms2) > 0 ? avg(ms2) : 0
+  let latBuckets2 = [
+    count(ms2, v => v < 1000),
+    count(ms2, v => v >= 1000 && v < 3000),
+    count(ms2, v => v >= 3000 && v < 6000),
+    count(ms2, v => v >= 6000 && v < 10000),
+    count(ms2, v => v >= 10000)
+  ]
+  let rows2 = models2.map(m => {
+    m: m,
+    r: results2[m],
+    st: results2[m] == null ? "untested" : results2[m].state == "ok" ? "ok" : results2[m].state == "fail" ? "fail" : "unknown",
+    score: (results2[m] == null ? 3 : results2[m].state == "fail" ? 0 : results2[m].state == "ok" ? 2 : 1) * 10000000 - (results2[m] != null ? (results2[m].ttft_ms ?? results2[m].ms ?? 0) : 0)
+  }).sortBy(x => x.score)
+  let checked2 = total2 - untestedCount2
+  let stateTint2 = !on2 ? muted : run2 ? yellow : err2 != null || postErr2 != null ? red : msg2 != "" ? yellow : total2 == 0 || checked2 == 0 ? muted : ok2 == total2 ? green : ok2 > 0 ? yellow : red
+  let short2 = !on2 ? str.statusOff : run2 ? str.statusRun : err2 != null || postErr2 != null ? str.statusErr : msg2 != "" ? str.statusStop : total2 == 0 || checked2 == 0 ? str.statusIdle : ok2 == total2 ? str.statusOk : ok2 > 0 ? str.statusPartial : str.statusAlert
+
+  // ---------------------------------------------------------------- slot 3
+  let urlT3 = trim(base3)
+  let on3 = urlT3 != ""
+  let nameRaw3 = trim(label3)
+  let disp3 = nameRaw3 == "" ? str.slot(3) : nameRaw3
+  let tab3 = len(disp3) > 10 ? sub(disp3, 0, 9) + "…" : disp3
+  let urlParts3 = split(urlT3, "://")
+  let hostRaw3 = len(urlParts3) > 1 ? urlParts3[1] : urlT3
+  let host3 = on3 ? join(split(hostRaw3, "/").take(1), "/") : str.urlNotSet
+  let match3 = c != null && on3 && c.base_url == urlT3
+  let models3 = match3 && c.models != null ? c.models : []
+  let results3 = match3 && c.results != null ? c.results : {}
+  let total3 = len(models3)
+  let okModels3 = models3.filter(m => results3[m] != null && results3[m].state == "ok")
+  let failModels3 = models3.filter(m => results3[m] != null && results3[m].state == "fail")
+  let unknownModels3 = models3.filter(m => results3[m] != null && results3[m].state != "ok" && results3[m].state != "fail")
+  let untestedModels3 = models3.filter(m => results3[m] == null)
+  let problemModels3 = failModels3 + unknownModels3
+  let ok3 = len(okModels3)
+  let bad3 = len(failModels3)
+  let unkCount3 = len(unknownModels3)
+  let untestedCount3 = len(untestedModels3)
+  let problemCount3 = len(problemModels3)
+  let checked3 = total3 - untestedCount3
+  let progress3 = total3 > 0 ? checked3 / total3 * 100 : 0
+  let run3 = match3 && c.state == "running"
+  let phase3 = match3 && c.phase != null ? c.phase : ""
+  let msg3 = match3 && c.message != null && c.message != "" ? c.message : ""
+  let err3 = match3 && c.state == "error" && c.message != null && c.message != "" ? c.message : null
+  let age3 = match3 && c.ts != null && now != null ? fmtAgo(c.ts, now) : null
+  let keyOk3 = key3 != null
+  let src3 = key3 != null ? str.onPhone : str.notSet
+  let errLow3 = err3 == null ? "" : lower(err3)
+  let errDesc3 = err3 == null ? null :
+    contains(errLow3, "ключ отклон") || contains(errLow3, "key rejected") || contains(errLow3, "401") ? str.checkErrAuth :
+    contains(errLow3, "403") ? str.checkErr403 :
+    contains(errLow3, "квот") || contains(errLow3, "оплат") || contains(errLow3, "quota") || contains(errLow3, "credit") || contains(errLow3, "402") ? str.checkErrQuota :
+    contains(errLow3, "лимит") || contains(errLow3, "rate limit") || contains(errLow3, "429") ? str.checkErrLimit :
+    contains(errLow3, "нет связи") || contains(errLow3, "unreachable") || contains(errLow3, "connection") || contains(errLow3, "handshake") || contains(errLow3, "timed out") || contains(errLow3, "timeout") || contains(errLow3, "соединен") || contains(errLow3, "сертификат") ? str.checkErrUnreachable :
+    contains(errLow3, "пустой список") || contains(errLow3, "empty model list") ? str.checkErrEmpty :
+    contains(errLow3, "список моделей") || contains(errLow3, "model list") ? str.checkErrList :
+    str.checkErrGeneric
+  let errCopy3 = err3 == null ? "" : str.errCopy(disp3, err3, errDesc3 ?? "")
+  let reqFail3 = req3 != null && (req3.ok == false || req3.code == null || req3.code < 200 || req3.code >= 300 || (req3.out != null && req3.out.ok == false))
+  let postErrRaw3 = !reqFail3 ? null : (req3.out != null && req3.out.err != null && req3.out.err != "" ? req3.out.err : req3.err != null && req3.err != "" ? req3.err : req3.code == -1 || req3.code == null ? str.postErrNoProxy : str.httpCode(req3.code))
+  let postErr3 = reqFail3 ? postErrRaw3 : null
+  let postErrCode3 = req3 != null && req3.code != null ? req3.code : 0
+  let postLow3 = postErr3 == null ? "" : lower(postErr3)
+  let postErrDesc3 = postErr3 == null ? null :
+    postErrCode3 == 400 || contains(postLow3, "base url") || contains(postLow3, "адрес api") || contains(postLow3, "порт") || contains(postLow3, "хост") ? str.postDescBase :
+    contains(postLow3, "слот") || contains(postLow3, "slot") ? str.postDescSlot :
+    str.postDescProxy
+  let postCopy3 = postErr3 == null ? "" : str.postCopy(disp3, postErr3, postErrDesc3 ?? "")
+  let problemCopy3 = join(problemModels3.map(m => str.problemCopy(m, results3[m].msg != null && results3[m].msg != "" ? results3[m].msg : str.noAnswer, results3[m].code ?? 0,
+    results3[m].code == 404 ? str.desc404 :
+    results3[m].code == 401 ? str.desc401 :
+    results3[m].code == 402 ? str.desc402 :
+    results3[m].code == 403 ? str.desc403 :
+    results3[m].code == 429 ? str.desc429 :
+    results3[m].code >= 500 ? str.desc5xx(results3[m].code) :
+    results3[m].code >= 400 ? str.desc4xx :
+    contains(lower(results3[m].msg ?? ""), "no answer") || contains(lower(results3[m].msg ?? ""), "нет ответа") || contains(lower(results3[m].msg ?? ""), "no data") || contains(lower(results3[m].msg ?? ""), "нет данных") || contains(lower(results3[m].msg ?? ""), "timeout") || contains(lower(results3[m].msg ?? ""), "timed out") ? str.descTimeout :
+    contains(lower(results3[m].msg ?? ""), "connection") || contains(lower(results3[m].msg ?? ""), "соединен") ? str.descConnect :
+    contains(lower(results3[m].msg ?? ""), "stream") || contains(lower(results3[m].msg ?? ""), "поток") ? str.descStream :
+    str.descNoAnswer)), "\n")
+  let errorReport3 = join([
+    str.reportTitle(disp3),
+    err3 != null ? str.providerErrLine(err3) : "",
+    errDesc3 != null ? str.explanationLine(errDesc3) : "",
+    postErr3 != null ? str.proxyErrLine(postErr3) : "",
+    len(problemModels3) > 0 ? str.modelErrorsIntro(problemCopy3) : ""
+  ].filter(s => s != ""), "\n")
+  let hasErrors3 = err3 != null || postErr3 != null || len(problemModels3) > 0
+  let errorCount3 = (err3 != null ? 1 : 0) + (postErr3 != null ? 1 : 0) + len(problemModels3)
+  let ms3 = okModels3.filter(m => (results3[m].ttft_ms ?? results3[m].ms) != null && (results3[m].ttft_ms ?? results3[m].ms) >= 0).map(m => results3[m].ttft_ms ?? results3[m].ms).sortBy(v => v)
+  let minMs3 = len(ms3) > 0 ? min(ms3) : 0
+  let maxMs3 = len(ms3) > 0 ? max(ms3) : 0
+  let avgMs3 = len(ms3) > 0 ? avg(ms3) : 0
+  let latBuckets3 = [
+    count(ms3, v => v < 1000),
+    count(ms3, v => v >= 1000 && v < 3000),
+    count(ms3, v => v >= 3000 && v < 6000),
+    count(ms3, v => v >= 6000 && v < 10000),
+    count(ms3, v => v >= 10000)
+  ]
+  let rows3 = models3.map(m => {
+    m: m,
+    r: results3[m],
+    st: results3[m] == null ? "untested" : results3[m].state == "ok" ? "ok" : results3[m].state == "fail" ? "fail" : "unknown",
+    score: (results3[m] == null ? 3 : results3[m].state == "fail" ? 0 : results3[m].state == "ok" ? 2 : 1) * 10000000 - (results3[m] != null ? (results3[m].ttft_ms ?? results3[m].ms ?? 0) : 0)
+  }).sortBy(x => x.score)
+  let checked3 = total3 - untestedCount3
+  let stateTint3 = !on3 ? muted : run3 ? yellow : err3 != null || postErr3 != null ? red : msg3 != "" ? yellow : total3 == 0 || checked3 == 0 ? muted : ok3 == total3 ? green : ok3 > 0 ? yellow : red
+  let short3 = !on3 ? str.statusOff : run3 ? str.statusRun : err3 != null || postErr3 != null ? str.statusErr : msg3 != "" ? str.statusStop : total3 == 0 || checked3 == 0 ? str.statusIdle : ok3 == total3 ? str.statusOk : ok3 > 0 ? str.statusPartial : str.statusAlert
+
+  // -------------------------------------------------------------- active slot
+  let latLabels = [str.bucket1, str.bucket2, str.bucket3, str.bucket4, str.bucket5]
+  let pPage = clamp(round(page), 0, 2)
+  let pOn = pPage == 0 ? on1 : pPage == 1 ? on2 : on3
+  let pName = pPage == 0 ? tab1 : pPage == 1 ? tab2 : tab3
+  let pFull = pPage == 0 ? disp1 : pPage == 1 ? disp2 : disp3
+  let pUrl = pPage == 0 ? urlT1 : pPage == 1 ? urlT2 : urlT3
+  let pHost = pPage == 0 ? host1 : pPage == 1 ? host2 : host3
+  let pModels = pPage == 0 ? models1 : pPage == 1 ? models2 : models3
+  let pResults = pPage == 0 ? results1 : pPage == 1 ? results2 : results3
+  let pTotal = pPage == 0 ? total1 : pPage == 1 ? total2 : total3
+  let pOkModels = pPage == 0 ? okModels1 : pPage == 1 ? okModels2 : okModels3
+  let pProblemModels = pPage == 0 ? problemModels1 : pPage == 1 ? problemModels2 : problemModels3
+  let pUncheckedModels = pPage == 0 ? untestedModels1 : pPage == 1 ? untestedModels2 : untestedModels3
+  let pOk = pPage == 0 ? ok1 : pPage == 1 ? ok2 : ok3
+  let pBad = pPage == 0 ? bad1 : pPage == 1 ? bad2 : bad3
+  let pUnknownCount = pPage == 0 ? unkCount1 : pPage == 1 ? unkCount2 : unkCount3
+  let pUncheckedCount = pPage == 0 ? untestedCount1 : pPage == 1 ? untestedCount2 : untestedCount3
+  let pProblemCount = pPage == 0 ? problemCount1 : pPage == 1 ? problemCount2 : problemCount3
+  let pNoData = pTotal - pOk - pBad
+  let pChecked = pTotal - pUncheckedCount
+  let pProgress = pTotal > 0 ? pChecked / pTotal * 100 : 0
+  let pSync = pTotal > 0 ? pOk / pTotal * 100 : 0
+  let pRun = pPage == 0 ? run1 : pPage == 1 ? run2 : run3
+  let pPhase = pPage == 0 ? phase1 : pPage == 1 ? phase2 : phase3
+  let pMsg = pPage == 0 ? msg1 : pPage == 1 ? msg2 : msg3
+  let pErr = pPage == 0 ? err1 : pPage == 1 ? err2 : err3
+  let pErrDesc = pPage == 0 ? errDesc1 : pPage == 1 ? errDesc2 : errDesc3
+  let pErrCopy = pPage == 0 ? errCopy1 : pPage == 1 ? errCopy2 : errCopy3
+  let pPostErr = pPage == 0 ? postErr1 : pPage == 1 ? postErr2 : postErr3
+  let pPostErrDesc = pPage == 0 ? postErrDesc1 : pPage == 1 ? postErrDesc2 : postErrDesc3
+  let pPostCopy = pPage == 0 ? postCopy1 : pPage == 1 ? postCopy2 : postCopy3
+  let pAge = pPage == 0 ? age1 : pPage == 1 ? age2 : age3
+  let pAgeTxt = pAge == null ? null : pAge == "now" ? str.updatedNow : str.updatedAgo(pAge)
+  let pKeyOk = pPage == 0 ? keyOk1 : pPage == 1 ? keyOk2 : keyOk3
+  let pSrc = pPage == 0 ? src1 : pPage == 1 ? src2 : src3
+  let pHasErrors = pPage == 0 ? hasErrors1 : pPage == 1 ? hasErrors2 : hasErrors3
+  let pErrorCount = pPage == 0 ? errorCount1 : pPage == 1 ? errorCount2 : errorCount3
+  let pErrorReport = pPage == 0 ? errorReport1 : pPage == 1 ? errorReport2 : errorReport3
+  let pTrend = pPage == 0 ? history1 : pPage == 1 ? history2 : history3
+  let pOkMs = pPage == 0 ? ms1 : pPage == 1 ? ms2 : ms3
+  let pMinMs = pPage == 0 ? minMs1 : pPage == 1 ? minMs2 : minMs3
+  let pAvgMs = pPage == 0 ? avgMs1 : pPage == 1 ? avgMs2 : avgMs3
+  let pMaxMs = pPage == 0 ? maxMs1 : pPage == 1 ? maxMs2 : maxMs3
+  let pLatBuckets = pPage == 0 ? latBuckets1 : pPage == 1 ? latBuckets2 : latBuckets3
+  let pRows = pPage == 0 ? rows1 : pPage == 1 ? rows2 : rows3
+  let pRowsShown = pRows.filter(x => modelFilter == "all" ? true : modelFilter == "ok" ? x.st == "ok" : modelFilter == "problem" ? (x.st == "fail" || x.st == "unknown") : x.st == "untested")
+  let pBusy = pPage == 0 ? busy1 > 0 : pPage == 1 ? busy2 > 0 : busy3 > 0
+  let anyRun = run1 || run2 || run3
+  let anyBusy = busy1 > 0 || busy2 > 0 || busy3 > 0
+  let anyOn = on1 || on2 || on3
+  let anyListable = (on1 && !run1 && busy1 == 0) || (on2 && !run2 && busy2 == 0) || (on3 && !run3 && busy3 == 0)
+  let pStatusLabel = !pOn ? str.statusOff : pRun ? str.statusRun : pErr != null || pPostErr != null ? str.statusError : pMsg != "" ? str.statusStop : pTotal == 0 || pChecked == 0 ? str.statusIdle : pOk == pTotal ? str.statusNominal : pOk > 0 ? str.statusPartial : str.statusAlert
+  let pStatusTint = pPage == 0 ? stateTint1 : pPage == 1 ? stateTint2 : stateTint3
+  let pTileInfo = !pOn ? str.tileNotConfigured :
+    pRun ? (pPhase == "list" ? str.fetchingList : str.tileChecked(pChecked, pTotal, pOk)) :
+    pErr != null ? (pErrDesc ?? pErr) :
+    pPostErr != null ? str.tileReqError(pPostErr) :
+    pMsg != "" ? pMsg :
+    pProblemCount > 0 ? str.tileProblems(pProblemCount, join(pProblemModels.take(3), ", ") + (pProblemCount > 3 ? " +${pProblemCount - 3}" : "")) :
+    pOk > 0 ? str.tileOk(join(pOkModels.take(3), ", ") + (pOk > 3 ? " +${pOk - 3}" : "")) :
+    pTotal == 0 ? str.tileEmptyList : pChecked == 0 ? str.tileLoaded : str.tileNoSuccess
+  let pTileInfoTint = !pOn ? muted : pRun ? yellow : pErr != null || pPostErr != null ? red : pMsg != "" || pProblemCount > 0 ? yellow : pOk > 0 ? green : muted
+
+  component StatTile(labelText, valueText, subText = "", tint = foreground) {
+    Column {
+      fill: width
+      gap: 1
+      padding: [8, 8]
+      radius: 6 * corners
+      background: alpha(tint, 0.08)
+      border: 1
+      borderColor: alpha(tint, 0.32)
+      Text { text: labelText; font: mono; fontSize: 9; bold: true; color: tint; letterSpacing: 0.8; maxLines: 1 }
+      Text { text: valueText; font: mono; fontSize: 21; bold: true; color: tint; maxLines: 1 }
+      if subText != "" {
+        Text { text: subText; fontSize: 9; color: muted; maxLines: 1 }
+      }
+    }
+  }
+
+  component Donut(okN, badN, unkN, totalN, diam) {
+    Canvas {
+      width: diam
+      height: diam
+      let cx = diam / 2
+      let cy = diam / 2
+      let big = diam >= 80
+      let s = big ? 7 : 4.5
+      let outer = diam / 2 - 1
+      let r = outer - 6.5 - s / 2
+      for i in range(36) {
+        let a = rad(i * 10)
+        let major = i % 3 == 0
+        let len = major ? 4 : 2
+        line(cx + sin(a) * (outer - len), cy - cos(a) * (outer - len), cx + sin(a) * outer, cy - cos(a) * outer, stroke: alpha(border, major ? 0.8 : 0.45), width: 0.6)
+      }
+      circle(cx, cy, r, stroke: alpha(border, 0.65), width: s)
+      if totalN > 0 {
+        let okS = okN / totalN * 360
+        let badS = badN / totalN * 360
+        let unkS = unkN / totalN * 360
+        if okN >= totalN {
+          circle(cx, cy, r, stroke: green, width: s)
+        } else {
+          if okS > 0 { arc(cx, cy, r, 0, okS, stroke: green, width: s) }
+          if badS > 0 { arc(cx, cy, r, okS, badS, stroke: red, width: s) }
+          if unkS > 0 { arc(cx, cy, r, okS + badS, unkS, stroke: yellow, width: s) }
+        }
+      }
+      circle(cx, cy, r - s / 2 - (big ? 4 : 3), stroke: alpha(accent, 0.25), width: 0.8)
+      text(totalN > 0 ? "${round(okN / totalN * 100)}%" : "—", cx, cy - (big ? 5 : 0), size: big ? 23 : 14, align: center, color: totalN == 0 ? muted : okN >= totalN ? green : okN > 0 ? yellow : red, font: mono, bold: true)
+      if big {
+        text("SYNC", cx, cy + 16, size: 8, align: center, color: muted, font: mono, letterSpacing: 1)
+      }
+    }
+  }
+
+  component TileLatency(msList, tint, chartH) {
+    Box {
+      fill: width
+      height: chartH
+      Canvas {
+        fill: width
+        height: chartH
+        let l = 8
+        let r = width - 8
+        let top = 22
+        let bottom = height - 12
+        let plotW = max(1, r - l)
+        let plotH = max(1, bottom - top)
+        rect(0, 0, width, height, radius: 6 * corners, fill: alpha(surface, 0.55), stroke: alpha(border, 0.85), width: 1)
+        text(str.latencyOk, l, 11, size: 8, color: alpha(tint, 0.95), font: mono, bold: true, letterSpacing: 0.6)
+        if len(msList) == 0 {
+          text(str.noDataLower, width / 2, height / 2 + 4, size: 9, color: muted, font: mono, align: center, letterSpacing: 0.8)
+        } else {
+          let maxV = max(msList)
+          let scale = maxV > 0 ? maxV : 1
+          let n = len(msList)
+          for g in range(3) {
+            let y = top + plotH * g / 2
+            line(l, y, r, y, stroke: alpha(border, g == 2 ? 0.55 : 0.25), width: 0.5)
+          }
+          let step = plotW / max(1, n)
+          let bw = max(1.5, min(9, step * 0.62))
+          for i in range(n) {
+            let v = msList[i]
+            let h = max(1.5, plotH * v / scale)
+            let x = l + step * i + (step - bw) / 2
+            let col = v < 2000 ? green : v < 5000 ? yellow : red
+            rect(x, bottom - h, bw, h, radius: min(bw / 2, 1.5), fill: alpha(col, 0.88))
+          }
+          text(maxV >= 1000 ? "${fixed(maxV / 1000, 1)}${str.secShort}" : "${round(maxV)}${str.msShort}", r, 11, size: 8, color: muted, font: mono, align: end)
+          text("${n} OK", r, bottom + 6, size: 8, color: alpha(tint, 0.9), font: mono, align: end)
+          text("0", l, bottom + 6, size: 8, color: muted, font: mono)
+        }
+      }
+    }
+  }
+
+  component LatencyHistogram(bucketCounts, bucketLabels, chartH) {
+    Box {
+      fill: width
+      height: chartH
+      Canvas {
+        fill: width
+        height: chartH
+        let l = 26
+        let r = width - 6
+        let top = 16
+        let bottom = height - 20
+        let plotW = max(1, r - l)
+        let plotH = max(1, bottom - top)
+        let n = max(1, len(bucketCounts))
+        let maxCount = max(bucketCounts)
+        let scale = maxCount > 0 ? maxCount : 1
+        for g in range(5) {
+          let y = top + plotH * g / 4
+          line(l, y, r, y, stroke: alpha(border, g == 4 ? 0.8 : 0.35), width: g == 4 ? 1 : 0.5)
+          let val = maxCount > 0 ? round(maxCount * (4 - g) / 4) : 0
+          text("${val}", l - 5, y, size: 8, color: muted, font: mono, align: end)
+        }
+        for i in range(n) {
+          let step = plotW / n
+          let bw = max(4, min(28, step * 0.58))
+          let c = bucketCounts[i]
+          let x = l + step * i + (step - bw) / 2
+          let h = c > 0 ? max(2, plotH * c / scale) : 0
+          let y = bottom - h
+          let col = i <= 1 ? green : i == 2 ? yellow : red
+          if c > 0 {
+            rect(x, y, bw, h, radius: min(bw / 2, 3), fill: alpha(col, 0.85))
+          }
+          text("${c}", x + bw / 2, c > 0 ? y - 8 : bottom - 8, size: 9, color: c > 0 ? col : alpha(muted, 0.6), font: mono, bold: c > 0, align: center)
+          text(bucketLabels[i], x + bw / 2, bottom + 13, size: 8, color: muted, font: mono, align: center)
+        }
+      }
+    }
+  }
+
+  component TrendChart(trendValues, tint, chartH) {
+    Box {
+      fill: width
+      height: chartH
+      Canvas {
+        fill: width
+        height: chartH
+        let l = 30
+        let r = width - 10
+        let top = 12
+        let bottom = height - 16
+        let plotW = max(1, r - l)
+        let plotH = max(1, bottom - top)
+        for g in range(3) {
+          let y = top + plotH * g / 2
+          line(l, y, r, y, stroke: alpha(border, g == 2 ? 0.8 : 0.4), width: g == 2 ? 1 : 0.5)
+          text(g == 0 ? "100" : g == 1 ? "50" : "0", l - 6, y, size: 8, color: muted, font: mono, align: end)
+        }
+        let n = len(trendValues)
+        if n == 0 {
+          text(str.noHistory, (l + r) / 2, (top + bottom) / 2, size: 9, color: muted, font: mono, align: center, letterSpacing: 1)
+        } else {
+          for i in range(4) {
+            let x = l + plotW * i / 3
+            line(x, top, x, bottom, stroke: alpha(border, 0.22), width: 0.5)
+          }
+          let pts = range(n).map(i => [l + (n == 1 ? plotW : plotW * i / (n - 1)), top + plotH * (1 - clamp(trendValues[i], 0, 100) / 100)])
+          if n > 1 {
+            let areaPts = [[pts[0][0], bottom]] + pts + [[pts[n - 1][0], bottom]]
+            path(areaPts, closed: true, fill: linear(0, top, 0, bottom, [alpha(tint, 0.32), alpha(tint, 0.02)]))
+            path(pts, stroke: tint, width: 2, cap: round)
+          }
+          let lastPt = pts[n - 1]
+          let lastVal = round(clamp(trendValues[n - 1], 0, 100))
+          circle(lastPt[0], lastPt[1], 3.5, fill: tint)
+          circle(lastPt[0], lastPt[1], 6.5, stroke: alpha(tint, 0.35), width: 1.2)
+          let labY = lastPt[1] < top + 18 ? lastPt[1] + 14 : lastPt[1] - 11
+          rect(lastPt[0] - 38, labY - 7, 36, 14, radius: 3, fill: alpha(background, 0.86), stroke: alpha(tint, 0.35), width: 0.7)
+          text("${lastVal}%", lastPt[0] - 6, labY, size: 9, color: tint, font: mono, bold: true, align: end)
+        }
+      }
+    }
+  }
+
+  component ErrorCard(label, raw, desc, copyText) {
+    Column {
+      fill: width
+      gap: 3
+      padding: [9, 7]
+      radius: 6 * corners
+      background: alpha(red, 0.08)
+      border: 1
+      borderColor: alpha(red, 0.35)
+      Row {
+        gap: 8
+        align: center
+        Text { text: label; font: mono; fontSize: 9; bold: true; color: red; weight: 1; maxLines: 2; letterSpacing: 0.4 }
+        Text {
+          text: str.copyShort
+          font: mono
+          fontSize: 8
+          bold: true
+          color: red
+          letterSpacing: 0.5
+          padding: [9, 5]
+          radius: 4 * corners
+          background: alpha(red, 0.12)
+          border: 1
+          borderColor: alpha(red, 0.35)
+          maxLines: 1
+          onTap: { copy(copyText); haptic() }
+        }
+      }
+      if desc != null && desc != "" {
+        Text { text: desc; fontSize: 10; color: foreground; maxLines: 3 }
+      }
+      if raw != null && raw != "" {
+        Text { text: raw; fontSize: 10; color: muted; maxLines: 4 }
+      }
+    }
+  }
+
+  component ModelRow(rowM, rowR, rowSt) {
+    let rowTint = rowSt == "ok" ? green : rowSt == "fail" ? red : rowSt == "unknown" ? yellow : muted
+    let rowCode = rowR != null && rowR.code != null && rowR.code > 0 ? rowR.code : 0
+    let rowMsg = rowSt == "ok" || rowSt == "untested" ? "" : (rowR != null && rowR.msg != null && rowR.msg != "" ? rowR.msg : rowCode > 0 ? str.httpCode(rowCode) : str.noAnswer)
+    let rowTtftRaw = rowR != null && (rowR.ttft_ms ?? rowR.ms) != null && (rowR.ttft_ms ?? rowR.ms) >= 0 ? (rowR.ttft_ms ?? rowR.ms) : -1
+    let rowPingRaw = rowR != null && rowR.ping_ms != null && rowR.ping_ms >= 0 ? rowR.ping_ms : -1
+    let rowTtft = rowTtftRaw < 0 ? "—" : rowTtftRaw >= 1000 ? "${fixed(rowTtftRaw / 1000, 2)}${str.secShort}" : "${round(rowTtftRaw)}${str.msShort}"
+    let rowPingTxt = rowPingRaw < 0 ? "—" : rowPingRaw >= 1000 ? "${fixed(rowPingRaw / 1000, 2)}${str.secShort}" : "${round(rowPingRaw)}${str.msShort}"
+    let rowDesc = rowSt == "untested" || rowSt == "ok" ? "" :
+      rowCode == 404 ? str.desc404 :
+      rowCode == 401 ? str.desc401 :
+      rowCode == 402 ? str.desc402 :
+      rowCode == 403 ? str.desc403 :
+      rowCode == 429 ? str.desc429 :
+      rowCode >= 500 ? str.desc5xx(rowCode) :
+      rowCode >= 400 ? str.desc4xx :
+      contains(lower(rowMsg), "нет ответа") || contains(lower(rowMsg), "no answer") || contains(lower(rowMsg), "нет данных") || contains(lower(rowMsg), "no data") || contains(lower(rowMsg), "timeout") || contains(lower(rowMsg), "timed out") ? str.descTimeout :
+      contains(lower(rowMsg), "соединен") || contains(lower(rowMsg), "connection") ? str.descConnect :
+      contains(lower(rowMsg), "поток") || contains(lower(rowMsg), "stream") ? str.descStream :
+      str.descNoAnswer
+    let rowBadCopy = rowMsg + (rowCode > 0 ? " [HTTP ${rowCode}]" : "")
+    let rowCopy = rowSt == "ok" ? str.rowCopyOk(rowM, rowTtft, rowPingTxt) :
+      rowSt == "untested" ? str.rowCopyUntested(rowM) :
+      str.rowCopyBad(rowM, rowBadCopy, rowDesc)
+    let rowBadge = rowSt == "ok" ? "OK" : rowSt == "fail" ? "FAIL" : rowSt == "unknown" ? "?" : "—"
+    Column {
+      fill: width
+      gap: 3
+      padding: [7, 6]
+      radius: 6 * corners
+      background: rowSt == "ok" || rowSt == "untested" ? alpha(surface, 0.45) : alpha(rowTint, 0.07)
+      border: 1
+      borderColor: rowSt == "ok" || rowSt == "untested" ? alpha(border, 0.75) : alpha(rowTint, 0.32)
+      clip: true
+      onTap: { copy(rowCopy); haptic() }
+      Row {
+        gap: 7
+        align: center
+        Box {
+          width: 38
+          height: 20
+          align: center
+          radius: 4 * corners
+          background: alpha(rowTint, 0.14)
+          border: 1
+          borderColor: alpha(rowTint, 0.45)
+          Text { text: rowBadge; font: mono; fontSize: 8; bold: true; color: rowTint; letterSpacing: 0.4; maxLines: 1; align: center }
+        }
+        Text { text: rowM; font: mono; fontSize: 10; color: rowSt == "untested" ? muted : foreground; weight: 1; maxLines: 1 }
+        Column {
+          gap: 1
+          width: 72
+          Text { text: str.rowTtft + " " + (rowSt == "ok" ? rowTtft : "—"); font: mono; fontSize: 8; bold: rowSt == "ok"; color: rowSt == "ok" ? (rowTtftRaw >= 5000 ? red : rowTtftRaw >= 2000 ? yellow : green) : muted; align: end; maxLines: 1 }
+          Text { text: str.rowPing + " " + (rowSt == "ok" ? rowPingTxt : "—"); font: mono; fontSize: 7; color: muted; align: end; maxLines: 1 }
+        }
+        Text { text: str.copyShort; font: mono; fontSize: 7; color: alpha(accent, 0.85); letterSpacing: 0.5; width: 28; align: end; maxLines: 1 }
+      }
+      if rowSt == "fail" || rowSt == "unknown" {
+        Text { text: rowMsg; fontSize: 9; color: rowTint; maxLines: 1 }
+        if rowDesc != "" {
+          Text { text: rowDesc; fontSize: 9; color: muted; maxLines: 1 }
+        }
+      }
+    }
+  }
+
+  component ProviderTabs(tabH, tabFont) {
+    Row {
+      gap: 5
+      Box {
+        height: tabH
+        weight: 1
+        align: center
+        radius: 5 * corners
+        background: pPage == 0 ? alpha(accent, 0.14) : alpha(surface, 0.45)
+        border: 1
+        borderColor: pPage == 0 ? accent : alpha(border, 0.85)
+        clip: true
+        onTap: { haptic(); page = 0; modelFilter = "all"; cfgOpen = false; fLabel = ""; fUrl = ""; fConc = ""; fKey = "" }
+        Row {
+          gap: 5
+          align: center
+          Box { width: 5; height: 5; radius: 2.5; background: stateTint1 }
+          Text { text: "${tab1}${on1 ? "  ${ok1}/${total1}" : "  —"}"; font: mono; fontSize: tabFont; bold: pPage == 0; color: pPage == 0 ? accent : muted; letterSpacing: 0.3; maxLines: 1 }
+        }
+      }
+      Box {
+        height: tabH
+        weight: 1
+        align: center
+        radius: 5 * corners
+        background: pPage == 1 ? alpha(accent, 0.14) : alpha(surface, 0.45)
+        border: 1
+        borderColor: pPage == 1 ? accent : alpha(border, 0.85)
+        clip: true
+        onTap: { haptic(); page = 1; modelFilter = "all"; cfgOpen = false; fLabel = ""; fUrl = ""; fConc = ""; fKey = "" }
+        Row {
+          gap: 5
+          align: center
+          Box { width: 5; height: 5; radius: 2.5; background: stateTint2 }
+          Text { text: "${tab2}${on2 ? "  ${ok2}/${total2}" : "  —"}"; font: mono; fontSize: tabFont; bold: pPage == 1; color: pPage == 1 ? accent : muted; letterSpacing: 0.3; maxLines: 1 }
+        }
+      }
+      Box {
+        height: tabH
+        weight: 1
+        align: center
+        radius: 5 * corners
+        background: pPage == 2 ? alpha(accent, 0.14) : alpha(surface, 0.45)
+        border: 1
+        borderColor: pPage == 2 ? accent : alpha(border, 0.85)
+        clip: true
+        onTap: { haptic(); page = 2; modelFilter = "all"; cfgOpen = false; fLabel = ""; fUrl = ""; fConc = ""; fKey = "" }
+        Row {
+          gap: 5
+          align: center
+          Box { width: 5; height: 5; radius: 2.5; background: stateTint3 }
+          Text { text: "${tab3}${on3 ? "  ${ok3}/${total3}" : "  —"}"; font: mono; fontSize: tabFont; bold: pPage == 2; color: pPage == 2 ? accent : muted; letterSpacing: 0.3; maxLines: 1 }
+        }
+      }
+    }
+  }
+
+  component ActionRows(rowH, fontMain, withLabel = false) {
+    Column {
+      gap: 4
+      Row {
+        gap: 5
+        Box {
+          height: rowH
+          weight: 1.6
+          align: center
+          radius: 6 * corners
+          background: pBusy ? alpha(surface, 0.65) : !pOn ? alpha(surface, 0.45) : pRun ? alpha(red, 0.14) : accent
+          border: 1
+          borderColor: pBusy ? alpha(border, 0.8) : !pOn ? alpha(border, 0.75) : pRun ? alpha(red, 0.65) : accent
+          clip: true
+          onTap: {
+            haptic()
+            if !pBusy && pOn {
+              if pPage == 0 {
+                busy1 = (now ?? 0) + 8
+                req1 = null
+                if run1 {
+                  req1 = post("https://127.0.0.1:18765/probe/stop", {provider: "p1"}, {}, pin: certPin)
+                } else {
+                  req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: urlT1, label: disp1, concurrency: threads1}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+                }
+              } else if pPage == 1 {
+                busy2 = (now ?? 0) + 8
+                req2 = null
+                if run2 {
+                  req2 = post("https://127.0.0.1:18765/probe/stop", {provider: "p2"}, {}, pin: certPin)
+                } else {
+                  req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: urlT2, label: disp2, concurrency: threads2}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+                }
+              } else {
+                busy3 = (now ?? 0) + 8
+                req3 = null
+                if run3 {
+                  req3 = post("https://127.0.0.1:18765/probe/stop", {provider: "p3"}, {}, pin: certPin)
+                } else {
+                  req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: urlT3, label: disp3, concurrency: threads3}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+                }
+              }
+            }
+          }
+          Text {
+            text: !pOn ? str.noUrl : pBusy ? (pRun ? str.stopping : str.starting) : pRun ? (withLabel ? str.stopNamed(pName) : str.stop) : (withLabel ? str.checkNamed(pName) : str.check)
+            font: mono
+            fontSize: fontMain
+            bold: true
+            letterSpacing: 0.3
+            color: pBusy || !pOn ? muted : pRun ? red : background
+            maxLines: 1
+            align: center
+          }
+        }
+        Box {
+          height: rowH
+          weight: 1
+          align: center
+          radius: 6 * corners
+          background: anyRun ? alpha(red, 0.10) : alpha(surface, 0.55)
+          border: 1
+          borderColor: anyRun ? alpha(red, 0.55) : alpha(border, 0.9)
+          clip: true
+          onTap: {
+            haptic()
+            if anyRun {
+              if run1 && busy1 == 0 {
+                busy1 = (now ?? 0) + 8
+                req1 = null
+                req1 = post("https://127.0.0.1:18765/probe/stop", {provider: "p1"}, {}, pin: certPin)
+              }
+              if run2 && busy2 == 0 {
+                busy2 = (now ?? 0) + 8
+                req2 = null
+                req2 = post("https://127.0.0.1:18765/probe/stop", {provider: "p2"}, {}, pin: certPin)
+              }
+              if run3 && busy3 == 0 {
+                busy3 = (now ?? 0) + 8
+                req3 = null
+                req3 = post("https://127.0.0.1:18765/probe/stop", {provider: "p3"}, {}, pin: certPin)
+              }
+            } else if !anyBusy && anyOn {
+              if on1 {
+                busy1 = (now ?? 0) + 8
+                req1 = null
+                req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: urlT1, label: disp1, concurrency: threads1}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+              }
+              if on2 {
+                busy2 = (now ?? 0) + 8
+                req2 = null
+                req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: urlT2, label: disp2, concurrency: threads2}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+              }
+              if on3 {
+                busy3 = (now ?? 0) + 8
+                req3 = null
+                req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: urlT3, label: disp3, concurrency: threads3}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+              }
+            }
+          }
+          Text {
+            text: anyBusy ? "…" : anyRun ? str.stopAll : str.all
+            font: mono
+            fontSize: fontMain
+            bold: true
+            letterSpacing: 0.3
+            color: !anyRun && !anyOn ? alpha(foreground, 0.42) : anyBusy ? alpha(muted, 0.5) : anyRun ? red : foreground
+            maxLines: 1
+            align: center
+          }
+        }
+      }
+      Row {
+        gap: 5
+        Box {
+          height: rowH
+          weight: 1
+          align: center
+          radius: 6 * corners
+          background: alpha(surface, 0.55)
+          border: 1
+          borderColor: alpha(border, 0.9)
+          clip: true
+          onTap: {
+            haptic()
+            if !pRun && !pBusy && pOn {
+              if pPage == 0 {
+                busy1 = (now ?? 0) + 8
+                req1 = null
+                req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: urlT1, label: disp1, concurrency: threads1, listOnly: true}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+              } else if pPage == 1 {
+                busy2 = (now ?? 0) + 8
+                req2 = null
+                req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: urlT2, label: disp2, concurrency: threads2, listOnly: true}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+              } else {
+                busy3 = (now ?? 0) + 8
+                req3 = null
+                req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: urlT3, label: disp3, concurrency: threads3, listOnly: true}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+              }
+            }
+          }
+          Text { text: str.list; font: mono; fontSize: fontMain - 1; bold: true; letterSpacing: 0.3; color: !pOn || pRun || pBusy ? alpha(foreground, 0.42) : foreground; maxLines: 1; align: center }
+        }
+        Box {
+          height: rowH
+          weight: 1
+          align: center
+          radius: 6 * corners
+          background: alpha(surface, 0.55)
+          border: 1
+          borderColor: alpha(border, 0.9)
+          clip: true
+          onTap: {
+            haptic()
+            if anyListable {
+              if on1 && !run1 && busy1 == 0 {
+                busy1 = (now ?? 0) + 8
+                req1 = null
+                req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: urlT1, label: disp1, concurrency: threads1, listOnly: true}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+              }
+              if on2 && !run2 && busy2 == 0 {
+                busy2 = (now ?? 0) + 8
+                req2 = null
+                req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: urlT2, label: disp2, concurrency: threads2, listOnly: true}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+              }
+              if on3 && !run3 && busy3 == 0 {
+                busy3 = (now ?? 0) + 8
+                req3 = null
+                req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: urlT3, label: disp3, concurrency: threads3, listOnly: true}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+              }
+            }
+          }
+          Text { text: str.listAll; font: mono; fontSize: fontMain - 1; bold: true; letterSpacing: 0.3; color: anyListable ? foreground : alpha(foreground, 0.42); maxLines: 1; align: center }
+        }
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------- tile
+  Column {
+    gap: 4
+    padding: 8
+
+    Row {
+      gap: 6
+      align: center
+      Box { width: 3; height: 16; radius: 1.5; background: accent }
+      Text {
+        spans: [{text: str.tileTitle, bold: true, color: foreground}, {text: " // " + str.tileCode, color: muted}]
+        font: mono
+        fontSize: 10
+        letterSpacing: 0.7
+        weight: 1
+        maxLines: 1
+      }
+      Box { width: 6; height: 6; radius: 3; background: proxyTint }
+      Text {
+        text: str.openScreen
+        font: mono
+        fontSize: 9
+        bold: true
+        color: accent
+        letterSpacing: 0.4
+        padding: [10, 5]
+        radius: 5 * corners
+        background: alpha(accent, 0.10)
+        border: 1
+        borderColor: alpha(accent, 0.5)
+        maxLines: 1
+        onTap: { haptic(); screen() }
+      }
+    }
+
+    ProviderTabs { tabH: 26; tabFont: 9 }
+
+    Row {
+      gap: 6
+      align: center
+      Box { width: 6; height: 6; radius: 3; background: pStatusTint }
+      Text { text: pStatusLabel; font: mono; fontSize: 9; bold: true; color: pStatusTint; letterSpacing: 0.8; maxLines: 1 }
+      Text {
+        text: !pOn ? str.noUrl : pRun ? (pPhase == "list" ? str.fetchingList : str.tileChecked(pChecked, pTotal, pOk)) : pPostErr != null ? str.requestError : pAgeTxt != null ? pAgeTxt : str.noData
+        font: mono
+        fontSize: 8
+        color: muted
+        weight: 1
+        align: end
+        maxLines: 1
+      }
+    }
+
+    Row {
+      gap: 5
+      align: center
+      StatTile { labelText: "OK"; valueText: "${pOk}"; tint: green; weight: 1 }
+      StatTile { labelText: "FAIL"; valueText: "${pBad}"; tint: red; weight: 1 }
+      StatTile { labelText: "?"; valueText: "${pNoData}"; tint: yellow; weight: 1 }
+      Donut { okN: pOk; badN: pBad; unkN: pNoData; totalN: pTotal; diam: 58 }
+    }
+
+    TileLatency { msList: pOkMs; tint: accent; chartH: 76 }
+
+    Text { text: pTileInfo; fontSize: 9; color: pTileInfoTint; maxLines: 1 }
+
+    Spacer { weight: 1 }
+
+    ActionRows { rowH: 30; fontMain: 9; withLabel: false }
+  }
+
+  // ------------------------------------------------------------------ screen
+  screen {
+    title: str.screenTitle
+    Column {
+      gap: 0
+      Column {
+        gap: 6
+        padding: [12, 10, 12, 8]
+        Row {
+          gap: 8
+          align: center
+          Box { width: 3; height: 28; radius: 1.5; background: accent }
+          Column {
+            gap: 0
+            weight: 1
+            Text {
+              spans: [{text: str.brand + str.brandTail, bold: true, color: accent}]
+              font: mono
+              fontSize: 9
+              letterSpacing: 1
+              maxLines: 1
+            }
+            Text { text: str.headerSub; font: mono; fontSize: 10; bold: true; color: foreground; letterSpacing: 0.5; maxLines: 1 }
+          }
+          Row {
+            gap: 5
+            align: center
+            Box { width: 6; height: 6; radius: 3; background: proxyTint }
+            Text { text: proxyUp ? str.proxyOk : str.proxyOff; font: mono; fontSize: 8; bold: true; color: proxyTint; letterSpacing: 0.5; maxLines: 1 }
+          }
+        }
+        ProviderTabs { tabH: 34; tabFont: 10 }
+        ActionRows { rowH: 38; fontMain: 10; withLabel: true }
+      }
+      Box { height: 1; fill: width; background: alpha(border, 0.7) }
+
+      Column {
+        scroll: true
+        weight: 1
+        gap: 10
+        padding: [12, 8, 12, 16]
+
+        Column {
+          fill: width
+          gap: 8
+          padding: [10, 9]
+          radius: 8 * corners
+          background: alpha(surface, 0.55)
+          border: 1
+          borderColor: alpha(border, 0.9)
+          Row {
+            gap: 8
+            align: center
+            Column {
+              gap: 1
+              weight: 1
+              Text { text: pFull; font: mono; fontSize: 11; bold: true; color: foreground; maxLines: 1 }
+              Text { text: pOn ? "${pUrl} · OpenAI-compatible" : str.notConfiguredLine; font: mono; fontSize: 8; color: pOn ? muted : yellow; maxLines: 1 }
+            }
+            Text {
+              text: pStatusLabel
+              font: mono
+              fontSize: 9
+              bold: true
+              color: pStatusTint
+              letterSpacing: 0.8
+              padding: [9, 5]
+              radius: 5 * corners
+              background: alpha(pStatusTint, 0.12)
+              border: 1
+              borderColor: alpha(pStatusTint, 0.5)
+              maxLines: 1
+            }
+          }
+          if !pOn {
+            Text { text: str.notConfiguredBanner; fontSize: 10; color: yellow; maxLines: 3 }
+          }
+          Row {
+            gap: 8
+            align: center
+            Text { text: str.keyLabel(pSrc); font: mono; fontSize: 9; bold: true; color: pKeyOk ? green : muted; weight: 1; maxLines: 1 }
+            Text { text: pAgeTxt != null ? pAgeTxt : str.noData; font: mono; fontSize: 8; color: muted; maxLines: 1 }
+            Text {
+              text: cfgOpen ? str.hide : str.configure
+              font: mono
+              fontSize: 8
+              bold: true
+              color: accent
+              letterSpacing: 0.4
+              padding: [9, 4]
+              radius: 4 * corners
+              background: alpha(accent, cfgOpen ? 0.16 : 0.06)
+              border: 1
+              borderColor: alpha(accent, 0.45)
+              maxLines: 1
+              onTap: {
+                haptic()
+                if cfgOpen {
+                  cfgOpen = false
+                  fLabel = ""
+                  fUrl = ""
+                  fConc = ""
+                  fKey = ""
+                } else {
+                  cfgOpen = true
+                  fLabel = pFull
+                  fUrl = pUrl
+                  fConc = "${pPage == 0 ? threads1 : pPage == 1 ? threads2 : threads3}"
+                  fKey = ""
+                }
+              }
+            }
+          }
+          if cfgOpen {
+            Column {
+              gap: 6
+              padding: [8, 7]
+              radius: 6 * corners
+              background: alpha(background, 0.45)
+              border: 1
+              borderColor: alpha(accent, 0.45)
+              Text { text: str.settingsTitle; font: mono; fontSize: 9; bold: true; color: accent; letterSpacing: 0.6; maxLines: 1 }
+              Text { text: str.nameLabel; font: mono; fontSize: 8; bold: true; color: muted; letterSpacing: 0.5; maxLines: 1 }
+              Input { text: fLabel; placeholder: str.namePlaceholder; onChange: { fLabel = value } }
+              Text { text: str.baseUrlLabel; font: mono; fontSize: 8; bold: true; color: muted; letterSpacing: 0.5; maxLines: 1 }
+              Input { text: fUrl; placeholder: "https://api.example.com/v1"; onChange: { fUrl = value } }
+              Text { text: str.baseUrlHelp; fontSize: 9; color: muted; maxLines: 3 }
+              Text { text: str.threadsLabel; font: mono; fontSize: 8; bold: true; color: muted; letterSpacing: 0.5; maxLines: 1 }
+              Input { text: fConc; placeholder: "8"; onChange: { fConc = value } }
+              Text { text: str.apiKeyLabel; font: mono; fontSize: 8; bold: true; color: muted; letterSpacing: 0.5; maxLines: 1 }
+              Input {
+                text: fKey
+                placeholder: pKeyOk ? str.keySavedPlaceholder : str.keyNewPlaceholder
+                password: true
+                clear: true
+                onChange: { fKey = value }
+              }
+              Row {
+                gap: 6
+                Box {
+                  height: 34
+                  weight: 1.4
+                  align: center
+                  radius: 6 * corners
+                  background: accent
+                  border: 1
+                  borderColor: accent
+                  clip: true
+                  onTap: {
+                    haptic()
+                    if pPage == 0 {
+                      let newName = trim(fLabel) == "" ? str.slot(1) : trim(fLabel)
+                      let newUrl = trim(fUrl)
+                      let newConc = clamp(round(num(trim(fConc), threads1)), 1, 16)
+                      let urlChanged = newUrl != urlT1
+                      let keyChanged = trim(fKey) != ""
+                      let wasRunning = run1 || busy1 > 0
+                      label1 = newName
+                      base1 = newUrl
+                      threads1 = newConc
+                      if keyChanged { key1 = trim(fKey) }
+                      fLabel = ""
+                      fUrl = ""
+                      fConc = ""
+                      fKey = ""
+                      cfgOpen = false
+                      modelFilter = "all"
+                      req1 = null
+                      if (urlChanged || keyChanged) && wasRunning {
+                        busy1 = (now ?? 0) + 8
+                        req1 = post("https://127.0.0.1:18765/probe/stop", {provider: "p1"}, {}, pin: certPin)
+                      } else if newUrl != "" && (urlChanged || keyChanged) && !wasRunning {
+                        busy1 = (now ?? 0) + 8
+                        req1 = null
+                        req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: newUrl, label: newName, concurrency: newConc, listOnly: true}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+                      }
+                    } else if pPage == 1 {
+                      let newName = trim(fLabel) == "" ? str.slot(2) : trim(fLabel)
+                      let newUrl = trim(fUrl)
+                      let newConc = clamp(round(num(trim(fConc), threads2)), 1, 16)
+                      let urlChanged = newUrl != urlT2
+                      let keyChanged = trim(fKey) != ""
+                      let wasRunning = run2 || busy2 > 0
+                      label2 = newName
+                      base2 = newUrl
+                      threads2 = newConc
+                      if keyChanged { key2 = trim(fKey) }
+                      fLabel = ""
+                      fUrl = ""
+                      fConc = ""
+                      fKey = ""
+                      cfgOpen = false
+                      modelFilter = "all"
+                      req2 = null
+                      if (urlChanged || keyChanged) && wasRunning {
+                        busy2 = (now ?? 0) + 8
+                        req2 = post("https://127.0.0.1:18765/probe/stop", {provider: "p2"}, {}, pin: certPin)
+                      } else if newUrl != "" && (urlChanged || keyChanged) && !wasRunning {
+                        busy2 = (now ?? 0) + 8
+                        req2 = null
+                        req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: newUrl, label: newName, concurrency: newConc, listOnly: true}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+                      }
+                    } else {
+                      let newName = trim(fLabel) == "" ? str.slot(3) : trim(fLabel)
+                      let newUrl = trim(fUrl)
+                      let newConc = clamp(round(num(trim(fConc), threads3)), 1, 16)
+                      let urlChanged = newUrl != urlT3
+                      let keyChanged = trim(fKey) != ""
+                      let wasRunning = run3 || busy3 > 0
+                      label3 = newName
+                      base3 = newUrl
+                      threads3 = newConc
+                      if keyChanged { key3 = trim(fKey) }
+                      fLabel = ""
+                      fUrl = ""
+                      fConc = ""
+                      fKey = ""
+                      cfgOpen = false
+                      modelFilter = "all"
+                      req3 = null
+                      if (urlChanged || keyChanged) && wasRunning {
+                        busy3 = (now ?? 0) + 8
+                        req3 = post("https://127.0.0.1:18765/probe/stop", {provider: "p3"}, {}, pin: certPin)
+                      } else if newUrl != "" && (urlChanged || keyChanged) && !wasRunning {
+                        busy3 = (now ?? 0) + 8
+                        req3 = null
+                        req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: newUrl, label: newName, concurrency: newConc, listOnly: true}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+                      }
+                    }
+                  }
+                  Text { text: str.save; font: mono; fontSize: 9; bold: true; color: background; letterSpacing: 0.4; maxLines: 1; align: center }
+                }
+                Box {
+                  height: 34
+                  weight: 1
+                  align: center
+                  radius: 6 * corners
+                  background: alpha(surface, 0.55)
+                  border: 1
+                  borderColor: alpha(border, 0.9)
+                  clip: true
+                  onTap: {
+                    haptic()
+                    cfgOpen = false
+                    fLabel = ""
+                    fUrl = ""
+                    fConc = ""
+                    fKey = ""
+                  }
+                  Text { text: str.cancel; font: mono; fontSize: 9; bold: true; color: foreground; letterSpacing: 0.4; maxLines: 1; align: center }
+                }
+              }
+              if pKeyOk {
+                Box {
+                  fill: width
+                  padding: [9, 6]
+                  align: center
+                  radius: 5 * corners
+                  background: alpha(red, 0.08)
+                  border: 1
+                  borderColor: alpha(red, 0.35)
+                  clip: true
+                  onTap: {
+                    haptic()
+                    if pPage == 0 {
+                      key1 = null
+                      fKey = ""
+                      req1 = null
+                      if on1 && !run1 && busy1 == 0 {
+                        busy1 = (now ?? 0) + 8
+                        req1 = post("https://127.0.0.1:18765/probe", {provider: "p1", baseUrl: urlT1, label: disp1, concurrency: threads1, listOnly: true}, {Authorization: "Bearer ${key1}"}, pin: certPin)
+                      }
+                    } else if pPage == 1 {
+                      key2 = null
+                      fKey = ""
+                      req2 = null
+                      if on2 && !run2 && busy2 == 0 {
+                        busy2 = (now ?? 0) + 8
+                        req2 = post("https://127.0.0.1:18765/probe", {provider: "p2", baseUrl: urlT2, label: disp2, concurrency: threads2, listOnly: true}, {Authorization: "Bearer ${key2}"}, pin: certPin)
+                      }
+                    } else {
+                      key3 = null
+                      fKey = ""
+                      req3 = null
+                      if on3 && !run3 && busy3 == 0 {
+                        busy3 = (now ?? 0) + 8
+                        req3 = post("https://127.0.0.1:18765/probe", {provider: "p3", baseUrl: urlT3, label: disp3, concurrency: threads3, listOnly: true}, {Authorization: "Bearer ${key3}"}, pin: certPin)
+                      }
+                    }
+                  }
+                  Text { text: str.removeKey; font: mono; fontSize: 9; bold: true; color: red; letterSpacing: 0.4; maxLines: 1; align: center }
+                }
+              }
+              Text { text: str.settingsNote; fontSize: 9; color: muted; maxLines: 3 }
+            }
+          }
+          if pRun {
+            Column {
+              gap: 4
+              Row {
+                gap: 8
+                align: center
+                Text { text: pPhase == "list" ? str.fetchingList : str.checking; font: mono; fontSize: 9; bold: true; color: yellow; letterSpacing: 0.4; weight: 1; maxLines: 1 }
+                Text { text: pPhase == "list" ? "…" : "${pChecked}/${pTotal} · ${round(pProgress)}%"; font: mono; fontSize: 9; color: yellow; maxLines: 1 }
+              }
+              Progress { value: pProgress; color: yellow; track: alpha(yellow, 0.16); height: 5; fill: width }
+            }
+          }
+          if pMsg != "" && !pRun && pErr == null {
+            Text { text: pMsg; fontSize: 10; color: yellow; maxLines: 2 }
+          }
+          if pErr != null {
+            ErrorCard { label: str.checkErrLabel(pName); raw: pErr; desc: pErrDesc; copyText: pErrCopy }
+          }
+          if pPostErr != null {
+            ErrorCard { label: str.reqErrLabel(pName); raw: pPostErr; desc: pPostErrDesc; copyText: pPostCopy }
+          }
+          if pHasErrors {
+            Row {
+              gap: 8
+              align: center
+              Text { text: str.errorCount(pErrorCount); font: mono; fontSize: 9; bold: true; color: red; weight: 1; maxLines: 1 }
+              Text {
+                text: str.copyAll
+                font: mono
+                fontSize: 8
+                bold: true
+                color: red
+                letterSpacing: 0.4
+                padding: [9, 4]
+                radius: 4 * corners
+                background: alpha(red, 0.10)
+                border: 1
+                borderColor: alpha(red, 0.4)
+                maxLines: 1
+                onTap: { copy(pErrorReport); haptic() }
+              }
+            }
+          }
+        }
+
+        Row {
+          gap: 6
+          StatTile { labelText: "OK"; valueText: "${pOk}"; subText: str.available; tint: green; weight: 1 }
+          StatTile { labelText: "FAIL"; valueText: "${pBad}"; subText: str.errorsWord; tint: red; weight: 1 }
+          StatTile { labelText: "?"; valueText: "${pNoData}"; subText: str.noDataLower; tint: yellow; weight: 1 }
+          StatTile { labelText: "ALL"; valueText: "${pTotal}"; subText: str.modelsWord; tint: accent; weight: 1 }
+        }
+
+        Column {
+          fill: width
+          gap: 8
+          padding: [10, 9]
+          radius: 8 * corners
+          background: alpha(surface, 0.55)
+          border: 1
+          borderColor: alpha(border, 0.9)
+          Text { text: str.availabilityTitle; font: mono; fontSize: 10; bold: true; color: accent; letterSpacing: 0.7; maxLines: 1 }
+          Row {
+            gap: 12
+            align: center
+            Donut { okN: pOk; badN: pBad; unkN: pNoData; totalN: pTotal; diam: 116 }
+            Column {
+              gap: 6
+              weight: 1
+              Row {
+                gap: 6
+                align: center
+                Box { width: 7; height: 7; radius: 3.5; background: green }
+                Text { text: str.availableUpper; font: mono; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
+                Text { text: "${pOk}"; font: mono; fontSize: 11; bold: true; color: green; maxLines: 1 }
+                Text { text: pTotal > 0 ? "${round(pOk / pTotal * 100)}%" : "—"; font: mono; fontSize: 9; color: muted; width: 36; align: end; maxLines: 1 }
+              }
+              Row {
+                gap: 6
+                align: center
+                Box { width: 7; height: 7; radius: 3.5; background: red }
+                Text { text: str.errorsUpper; font: mono; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
+                Text { text: "${pBad}"; font: mono; fontSize: 11; bold: true; color: red; maxLines: 1 }
+                Text { text: pTotal > 0 ? "${round(pBad / pTotal * 100)}%" : "—"; font: mono; fontSize: 9; color: muted; width: 36; align: end; maxLines: 1 }
+              }
+              Row {
+                gap: 6
+                align: center
+                Box { width: 7; height: 7; radius: 3.5; background: yellow }
+                Text { text: str.noDataUpper; font: mono; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
+                Text { text: "${pNoData}"; font: mono; fontSize: 11; bold: true; color: yellow; maxLines: 1 }
+                Text { text: pTotal > 0 ? "${round(pNoData / pTotal * 100)}%" : "—"; font: mono; fontSize: 9; color: muted; width: 36; align: end; maxLines: 1 }
+              }
+              Box { height: 1; fill: width; background: alpha(border, 0.6) }
+              Row {
+                gap: 6
+                align: center
+                Text { text: str.totalUpper; font: mono; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
+                Text { text: str.modelsCount(pTotal); font: mono; fontSize: 9; color: foreground; maxLines: 1 }
+              }
+              Row {
+                gap: 6
+                align: center
+                Text { text: str.checkedUpper; font: mono; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
+                Text { text: "${pChecked}/${pTotal}"; font: mono; fontSize: 9; color: foreground; maxLines: 1 }
+              }
+            }
+          }
+        }
+
+        Column {
+          fill: width
+          gap: 8
+          padding: [10, 9]
+          radius: 8 * corners
+          background: alpha(surface, 0.55)
+          border: 1
+          borderColor: alpha(border, 0.9)
+          Row {
+            gap: 8
+            align: center
+            Text { text: str.latencyTitle; font: mono; fontSize: 10; bold: true; color: accent; letterSpacing: 0.7; weight: 1; maxLines: 1 }
+            Text { text: len(pOkMs) > 0 ? "${len(pOkMs)} OK" : "—"; font: mono; fontSize: 9; color: muted; maxLines: 1 }
+          }
+          if len(pOkMs) == 0 {
+            Text { text: pOn ? str.latencyEmptyOn : str.latencyEmptyOff; fontSize: 10; color: muted; maxLines: 2 }
+          } else {
+            LatencyHistogram { bucketCounts: pLatBuckets; bucketLabels: latLabels; chartH: 118 }
+            Row {
+              gap: 8
+              align: center
+              Text { text: "${str.minLabel} ${round(pMinMs)} ${str.msShort}"; font: mono; fontSize: 9; color: green; maxLines: 1 }
+              Text { text: "${str.avgLabel} ${round(pAvgMs)} ${str.msShort}"; font: mono; fontSize: 9; color: yellow; weight: 1; align: center; maxLines: 1 }
+              Text { text: "${str.maxLabel} ${round(pMaxMs)} ${str.msShort}"; font: mono; fontSize: 9; color: red; maxLines: 1 }
+            }
+            Text { text: str.latencyNote; fontSize: 9; color: muted; maxLines: 2 }
+          }
+        }
+
+        Column {
+          fill: width
+          gap: 8
+          padding: [10, 9]
+          radius: 8 * corners
+          background: alpha(surface, 0.55)
+          border: 1
+          borderColor: alpha(border, 0.9)
+          Row {
+            gap: 8
+            align: center
+            Text { text: str.trendTitle; font: mono; fontSize: 10; bold: true; color: accent; letterSpacing: 0.7; weight: 1; maxLines: 1 }
+            Text { text: len(pTrend) > 0 ? str.cycles(len(pTrend)) : str.noHistory; font: mono; fontSize: 9; color: muted; maxLines: 1 }
+          }
+          TrendChart { trendValues: pTrend; tint: accent; chartH: 112 }
+          Text { text: str.trendNote; fontSize: 9; color: muted; maxLines: 2 }
+        }
+
+        Column {
+          fill: width
+          gap: 8
+          padding: [10, 9]
+          radius: 8 * corners
+          background: alpha(surface, 0.55)
+          border: 1
+          borderColor: alpha(border, 0.9)
+          Row {
+            gap: 8
+            align: center
+            Text { text: str.systemTitle; font: mono; fontSize: 10; bold: true; color: accent; letterSpacing: 0.7; weight: 1; maxLines: 1 }
+            Row {
+              gap: 5
+              align: center
+              Box { width: 6; height: 6; radius: 3; background: proxyTint }
+              Text { text: str.proxy + " " + (proxyUp ? str.online : str.offline); font: mono; fontSize: 9; bold: true; color: proxyTint; maxLines: 1 }
+            }
+          }
+          Box {
+            fill: width
+            height: 190
+            Canvas {
+              fill: width
+              height: 190
+              let mid = width / 2
+              let cy = 126
+              let hubR = 24
+              let outerR = 29
+              let gap = 8
+              let cardW = (width - gap * 2) / 3
+              let top = 6
+              let cardH = 70
+              let cardBottom = top + cardH
+              let x1 = 0
+              let x2 = cardW + gap
+              let x3 = (cardW + gap) * 2
+              let cx1 = x1 + cardW / 2
+              let cx2 = x2 + cardW / 2
+              let cx3 = x3 + cardW / 2
+              for i in range(1, 12) {
+                line(width * i / 12, 0, width * i / 12, height, stroke: alpha(border, 0.12), width: 0.5)
+              }
+              for j in range(1, 5) {
+                line(0, height * j / 5, width, height * j / 5, stroke: alpha(border, 0.12), width: 0.5)
+              }
+
+              // Connector rails from each gateway to the local proxy hub.
+              line(cx1, cardBottom, mid, cy - outerR, stroke: alpha(stateTint1, 0.9), width: 1.8)
+              line(cx2, cardBottom, mid, cy - outerR, stroke: alpha(stateTint2, 0.9), width: 1.8)
+              line(cx3, cardBottom, mid, cy - outerR, stroke: alpha(stateTint3, 0.9), width: 1.8)
+              circle((cx1 + mid) / 2, (cardBottom + cy - outerR) / 2, 2.6, fill: stateTint1)
+              circle((cx2 + mid) / 2, (cardBottom + cy - outerR) / 2, 2.6, fill: stateTint2)
+              circle((cx3 + mid) / 2, (cardBottom + cy - outerR) / 2, 2.6, fill: stateTint3)
+
+              // Slot 1 gateway node.
+              rect(x1, top, cardW, cardH, radius: 6, fill: mix(background, stateTint1, 0.10), stroke: alpha(stateTint1, 0.62), width: 1)
+              rect(cx1 - 14, top, 28, 2, radius: 1, fill: alpha(stateTint1, 0.9))
+              text(tab1, cx1, top + 18, size: 8, color: stateTint1, font: mono, bold: true, align: center, letterSpacing: 0.3)
+              text(str.gateway, cx1, top + 30, size: 7, color: muted, font: mono, align: center, letterSpacing: 0.4)
+              text(on1 ? "${ok1}/${total1}" : "—", cx1, top + 48, size: 13, color: stateTint1, font: mono, bold: true, align: center)
+              text(short1, cx1, top + 62, size: 7, color: stateTint1, font: mono, bold: true, align: center, letterSpacing: 0.4)
+
+              // Slot 2 gateway node.
+              rect(x2, top, cardW, cardH, radius: 6, fill: mix(background, stateTint2, 0.10), stroke: alpha(stateTint2, 0.62), width: 1)
+              rect(cx2 - 14, top, 28, 2, radius: 1, fill: alpha(stateTint2, 0.9))
+              text(tab2, cx2, top + 18, size: 8, color: stateTint2, font: mono, bold: true, align: center, letterSpacing: 0.3)
+              text(str.gateway, cx2, top + 30, size: 7, color: muted, font: mono, align: center, letterSpacing: 0.4)
+              text(on2 ? "${ok2}/${total2}" : "—", cx2, top + 48, size: 13, color: stateTint2, font: mono, bold: true, align: center)
+              text(short2, cx2, top + 62, size: 7, color: stateTint2, font: mono, bold: true, align: center, letterSpacing: 0.4)
+
+              // Slot 3 gateway node.
+              rect(x3, top, cardW, cardH, radius: 6, fill: mix(background, stateTint3, 0.10), stroke: alpha(stateTint3, 0.62), width: 1)
+              rect(cx3 - 14, top, 28, 2, radius: 1, fill: alpha(stateTint3, 0.9))
+              text(tab3, cx3, top + 18, size: 8, color: stateTint3, font: mono, bold: true, align: center, letterSpacing: 0.3)
+              text(str.gateway, cx3, top + 30, size: 7, color: muted, font: mono, align: center, letterSpacing: 0.4)
+              text(on3 ? "${ok3}/${total3}" : "—", cx3, top + 48, size: 13, color: stateTint3, font: mono, bold: true, align: center)
+              text(short3, cx3, top + 62, size: 7, color: stateTint3, font: mono, bold: true, align: center, letterSpacing: 0.4)
+
+              // Proxy hub and HUD ticks.
+              for i in range(12) {
+                let a = rad(i * 30)
+                let major = i % 3 == 0
+                let r1 = major ? 31 : 33
+                let r2 = 37
+                line(mid + sin(a) * r1, cy - cos(a) * r1, mid + sin(a) * r2, cy - cos(a) * r2, stroke: alpha(proxyTint, major ? 0.75 : 0.35), width: 0.6)
+              }
+              circle(mid, cy, outerR, stroke: alpha(proxyTint, 0.35), width: 1)
+              circle(mid, cy, hubR, fill: mix(background, proxyTint, 0.14), stroke: proxyTint, width: 1.8)
+              text(str.proxy, mid, cy - 6, size: 8, color: proxyTint, font: mono, bold: true, align: center, letterSpacing: 0.5)
+              text(proxyUp ? str.online : str.offline, mid, cy + 6, size: 8, color: proxyTint, font: mono, bold: true, align: center)
+              text(str.linuxPort, mid, cy + 40, size: 7, color: muted, font: mono, align: center, letterSpacing: 0.3)
+              text(str.tlsPinned, mid, cy + 50, size: 7, color: alpha(proxyTint, 0.85), font: mono, align: center, letterSpacing: 0.3)
+            }
+          }
+          Row {
+            gap: 12
+            align: center
+            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: green } Text { text: str.legendNominal; font: mono; fontSize: 8; color: muted; maxLines: 1 } }
+            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: yellow } Text { text: str.legendPartial; font: mono; fontSize: 8; color: muted; maxLines: 1 } }
+            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: red } Text { text: str.legendError; font: mono; fontSize: 8; color: muted; maxLines: 1 } }
+            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: muted } Text { text: str.legendOff; font: mono; fontSize: 8; color: muted; maxLines: 1 } }
+          }
+        }
+
+        Column {
+          fill: width
+          gap: 8
+          Row {
+            gap: 8
+            align: center
+            Text { text: str.modelTableTitle; font: mono; fontSize: 10; bold: true; color: accent; letterSpacing: 0.7; weight: 1; maxLines: 1 }
+            Text { text: "${len(pRowsShown)} / ${pTotal}"; font: mono; fontSize: 9; color: muted; maxLines: 1 }
+          }
+          Flow {
+            gap: 5
+            Text {
+              text: str.filterAll(pTotal)
+              font: mono
+              fontSize: 9
+              bold: true
+              color: modelFilter == "all" ? accent : muted
+              padding: [9, 6]
+              radius: 5 * corners
+              background: modelFilter == "all" ? alpha(accent, 0.16) : alpha(surface, 0.5)
+              border: 1
+              borderColor: modelFilter == "all" ? accent : alpha(border, 0.85)
+              maxLines: 1
+              onTap: { haptic(); modelFilter = "all" }
+            }
+            Text {
+              text: str.filterOk(pOk)
+              font: mono
+              fontSize: 9
+              bold: true
+              color: modelFilter == "ok" ? green : muted
+              padding: [9, 6]
+              radius: 5 * corners
+              background: modelFilter == "ok" ? alpha(green, 0.16) : alpha(surface, 0.5)
+              border: 1
+              borderColor: modelFilter == "ok" ? green : alpha(border, 0.85)
+              maxLines: 1
+              onTap: { haptic(); modelFilter = "ok" }
+            }
+            Text {
+              text: str.filterProblems(pProblemCount)
+              font: mono
+              fontSize: 9
+              bold: true
+              color: modelFilter == "problem" ? red : muted
+              padding: [9, 6]
+              radius: 5 * corners
+              background: modelFilter == "problem" ? alpha(red, 0.16) : alpha(surface, 0.5)
+              border: 1
+              borderColor: modelFilter == "problem" ? red : alpha(border, 0.85)
+              maxLines: 1
+              onTap: { haptic(); modelFilter = "problem" }
+            }
+            Text {
+              text: str.filterUntested(pUncheckedCount)
+              font: mono
+              fontSize: 9
+              bold: true
+              color: modelFilter == "untested" ? yellow : muted
+              padding: [9, 6]
+              radius: 5 * corners
+              background: modelFilter == "untested" ? alpha(yellow, 0.16) : alpha(surface, 0.5)
+              border: 1
+              borderColor: modelFilter == "untested" ? yellow : alpha(border, 0.85)
+              maxLines: 1
+              onTap: { haptic(); modelFilter = "untested" }
+            }
+          }
+          Text { text: str.tableNote; fontSize: 9; color: muted; maxLines: 2 }
+          if pTotal == 0 {
+            Column {
+              fill: width
+              gap: 6
+              padding: [14, 12]
+              radius: 8 * corners
+              background: alpha(surface, 0.45)
+              border: 1
+              borderColor: alpha(border, 0.8)
+              Text { text: str.emptyList; font: mono; fontSize: 11; bold: true; color: muted; letterSpacing: 0.6; maxLines: 1 }
+              Text { text: pOn ? str.emptyListAction(pName) : str.emptySlotAction; fontSize: 11; color: muted; maxLines: 3 }
+            }
+          } else if len(pRowsShown) == 0 {
+            Text { text: str.filterEmpty; fontSize: 10; color: muted; maxLines: 1 }
+          } else {
+            Column {
+              fill: width
+              gap: 5
+              for row in pRowsShown key row.m {
+                ModelRow { rowM: row.m; rowR: row.r; rowSt: row.st }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
