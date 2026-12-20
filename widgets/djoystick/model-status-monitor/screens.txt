@@ -1,0 +1,3 @@
+# Tile, then the full-screen model status view.
+wait = 0
+screen = true; page = 0
