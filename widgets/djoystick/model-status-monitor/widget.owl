@@ -346,8 +346,11 @@ widget "model availability" {
   // one-shot command started from this widget (no files are needed beside this
   // widget). Each slot has its own label, Base URL, optional API key and
   // concurrency; the command probes GET <base>/models and a tiny streamed
-  // completion per model, writing ~/.cache/omalauncher-model-status-p<slot>.json
-  // read below with `file`, so the tile updates per model. It accepts the
+  // completion per model, writing
+  // ~/.cache/omalauncher-model-status/state-p<slot>/state.json read below with
+  // `file`, so the tile updates per model. Each watched file has its own
+  // directory: Android FileObserver hands events to only one watcher of a
+  // directory, so sources sharing a directory miss updates. It accepts the
   // check request on a loopback socket pinned by this widget, then exits.
   //
   // Keys live only in secret states on the phone and travel only to that
@@ -412,8 +415,8 @@ widget "model availability" {
 
   // The check runs as a plain one-shot command started by the widget: it
   // accepts one check request on a loopback socket pinned by the widget,
-  // probes the provider, writes p1.json..p3.json and exits. Nothing stays
-  // running between checks and no port is left listening.
+  // probes the provider, writes state-p1..state-p3/state.json and exits.
+  // Nothing stays running between checks and no port is left listening.
   let probeScript = """
 #!/usr/bin/env python3
 '''One-shot local check for the model-status widget.
@@ -422,8 +425,8 @@ The widget configures up to three OpenAI-compatible providers (slots p1..p3)
 with their own Base URL, label and optional API key. Tapping CHECK/LIST starts
 this script as a plain command. It opens a loopback-only HTTPS socket for the
 single request from the widget (the widget pins its certificate), probes the
-provider, writes ~/.cache/omalauncher-model-status-<slot>.json and exits.
-Nothing stays listening after the check finishes.
+provider, writes ~/.cache/omalauncher-model-status/state-<slot>/state.json and
+exits. Nothing stays listening after the check finishes.
 
 The script also accepts `--stop <slot> <ticket>`: that terminates a helper
 running for the same slot, writes the stopped state and exits.
@@ -456,7 +459,6 @@ PORTS = {"p1": 18766, "p2": 18767, "p3": 18768}
 BASE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "omalauncher-model-status")
 CERT = os.path.join(BASE_DIR, "cert.pem")
 KEY = os.path.join(BASE_DIR, "key.pem")
-STATE_DIR = os.path.join(os.path.expanduser("~"), ".cache")
 LIST_TIMEOUT = 45
 PROBE_TIMEOUT = float(os.environ.get("PROBE_TIMEOUT", "75"))
 PROBE_CONCURRENCY = max(1, min(16, int(os.environ.get("PROBE_CONCURRENCY", "8"))))
@@ -697,7 +699,10 @@ def parse_models(data):
 # --------------------------------------------------------------- state
 
 def state_file(provider):
-    return os.path.join(STATE_DIR, "omalauncher-model-status-" + provider + ".json")
+    # One directory per watched file: android FileObserver only delivers a
+    # directory's events to one of several observers watching that directory,
+    # so the widget's `file` sources must not share a directory.
+    return os.path.join(BASE_DIR, "state-" + provider, "state.json")
 
 
 def load_state(provider):
@@ -750,7 +755,7 @@ def base_file(prefix, provider):
 
 
 def offer_file(provider):
-    return base_file("offer", provider)
+    return os.path.join(BASE_DIR, "offer-" + provider, "offer.json")
 
 
 def pid_file(provider):
@@ -759,6 +764,13 @@ def pid_file(provider):
 
 def cancel_file(provider):
     return base_file("cancel", provider)
+
+
+def ensure_dirs():
+    os.makedirs(BASE_DIR, mode=0o700, exist_ok=True)
+    for provider in SLOTS:
+        os.makedirs(os.path.dirname(state_file(provider)), mode=0o700, exist_ok=True)
+        os.makedirs(os.path.dirname(offer_file(provider)), mode=0o700, exist_ok=True)
 
 
 def helper_matches(pid, provider, ticket=None):
@@ -1477,6 +1489,7 @@ def run_helper(provider, ticket, base_raw):
             os.chmod(BASE_DIR, 0o700)
         except OSError:
             pass
+        ensure_dirs()
         if consume_cancel(provider, ticket):
             print_result(provider, ticket, "cancelled")
             return 0
@@ -1617,6 +1630,7 @@ def main():
     base_raw = args[2] if len(args) > 2 else ""
     if ticket <= 0:
         try:
+            ensure_dirs()
             repair_stale(provider)
             if not helper_alive(provider):
                 remove_file(pid_file(provider))
@@ -1636,12 +1650,12 @@ if __name__ == "__main__":
   source jobSrc1 = cmd("python -I -c " + sh(probeScript) + " " + sh("p1") + " " + sh(job1) + " " + sh(base1)) every 12h json timeout 5m status
   source jobSrc2 = cmd("python -I -c " + sh(probeScript) + " " + sh("p2") + " " + sh(job2) + " " + sh(base2)) every 12h json timeout 5m status
   source jobSrc3 = cmd("python -I -c " + sh(probeScript) + " " + sh("p3") + " " + sh(job3) + " " + sh(base3)) every 12h json timeout 5m status
-  source offer1 = file("~/.cache/omalauncher-model-status/offer-p1.json") json
-  source offer2 = file("~/.cache/omalauncher-model-status/offer-p2.json") json
-  source offer3 = file("~/.cache/omalauncher-model-status/offer-p3.json") json
-  source a = file("~/.cache/omalauncher-model-status-p1.json") json
-  source b = file("~/.cache/omalauncher-model-status-p2.json") json
-  source c = file("~/.cache/omalauncher-model-status-p3.json") json
+  source offer1 = file("~/.cache/omalauncher-model-status/offer-p1/offer.json") json
+  source offer2 = file("~/.cache/omalauncher-model-status/offer-p2/offer.json") json
+  source offer3 = file("~/.cache/omalauncher-model-status/offer-p3/offer.json") json
+  source a = file("~/.cache/omalauncher-model-status/state-p1/state.json") json
+  source b = file("~/.cache/omalauncher-model-status/state-p2/state.json") json
+  source c = file("~/.cache/omalauncher-model-status/state-p3/state.json") json
   source now = clock every 1s
 
   when page > 2 { page = 2 }
