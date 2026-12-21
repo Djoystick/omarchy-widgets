@@ -49,6 +49,28 @@ the local helper, which forwards them as `Authorization` headers to the
 provider you configured. No provider URL, key or credential is hardcoded in
 the widget, and the helper does not write keys to disk or logs.
 
+## Themes
+
+Tap the theme button on the tile header or the full-screen header to cycle
+through the launcher's Standard theme, **EVA Light** and **EVA Night**. The EVA
+themes restyle both views after the UNIT KESTREL-04 tactical monitor: status
+plate, synchro ratio, countdown, A.T. field, waveform, hex field, animated
+connectors and system map, radar sweep, pulses and scanlines. Animation runs
+only in the open full-screen view; the home tile stays static.
+
+## Changelog
+
+### 1.1
+
+- Added switchable Standard, EVA Light and EVA Night themes.
+- Added tactical EVA chrome: UNIT KESTREL-04, status plate, synchro ratio,
+  countdown, A.T. field, hex field, waveform, connectors, system map, radar
+  sweep, pulses and scanlines.
+- Compacted the full-screen header and status plates so the availability,
+  latency and model sections sit higher on screen.
+- Kept the three slots, English/Russian localization, helper protocol, cache
+  paths and state keys unchanged.
+
 ## Languages
 
 The interface is localized in English and Russian.

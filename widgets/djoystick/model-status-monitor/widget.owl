@@ -1,12 +1,14 @@
 widget "model availability" {
   meta {
-    owl: 17
+    owl: 19
     description: "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
-    version: "1.0"
+    version: "1.1"
     license: "MIT"
     category: "dev"
   }
   size: 6x5
+  background: evaTheme == 0 ? transparent : evaTheme == 1 ? #f2ece0 : #060405
+  fps: modes.saver ? 6 : 24
   requires { pacman: ["python", "openssl"] }
 
   strings {
@@ -174,6 +176,27 @@ widget "model availability" {
       rowCopyOk: (m, ttft, ping) => "${m}: available · TTFT ${ttft} · ping ${ping}"
       rowCopyUntested: m => "${m}: not checked"
       rowCopyBad: (m, msg, desc) => "${m}: ${msg}\n${desc}"
+      themeCycle: "THEME"
+      themeStd: "STANDARD"
+      themeLight: "EVA LIGHT"
+      themeDark: "EVA NIGHT"
+      themeStdShort: "STD"
+      themeLightShort: "EVA-L"
+      themeDarkShort: "EVA-O"
+      evaSync: "SYNCHRO"
+      evaUnit: "UNIT KESTREL-04"
+      evaStatusPlate: "STATUS PLATE"
+      evaSynchroRatio: "SYNCHRO RATIO"
+      evaCountdown: "COUNTDOWN"
+      evaConnectors: "CONNECTORS"
+      evaWaveform: "WAVEFORM"
+      evaHexField: "HEX FIELD"
+      evaField: "A.T. FIELD"
+      evaPatternBlue: "PATTERN BLUE"
+      evaStandby: "STANDBY"
+      evaCritical: "CRITICAL"
+      evaActive: "ACTIVE"
+      evaNominal: "NOMINAL"
     }
     ru {
       brand: "MODEL STATUS"
@@ -339,6 +362,27 @@ widget "model availability" {
       rowCopyOk: (m, ttft, ping) => "${m}: доступна · TTFT ${ttft} · пинг ${ping}"
       rowCopyUntested: m => "${m}: не проверена"
       rowCopyBad: (m, msg, desc) => "${m}: ${msg}\n${desc}"
+      themeCycle: "ТЕМА"
+      themeStd: "СТАНДАРТ"
+      themeLight: "EVA СВЕТ"
+      themeDark: "EVA НОЧЬ"
+      themeStdShort: "СТД"
+      themeLightShort: "EVA-С"
+      themeDarkShort: "EVA-О"
+      evaSync: "СИНХРО"
+      evaUnit: "UNIT KESTREL-04"
+      evaStatusPlate: "СТАТУС-ПЛАТА"
+      evaSynchroRatio: "СИНХРОНИЗАЦИЯ"
+      evaCountdown: "ОБРАТНЫЙ ОТСЧЁТ"
+      evaConnectors: "КОННЕКТОРЫ"
+      evaWaveform: "ФОРМА СИГНАЛА"
+      evaHexField: "HEX-ПОЛЕ"
+      evaField: "ПОЛЕ A.T."
+      evaPatternBlue: "СИНИЙ ШАБЛОН"
+      evaStandby: "ОЖИДАНИЕ"
+      evaCritical: "КРИТИЧНО"
+      evaActive: "АКТИВЕН"
+      evaNominal: "НОРМА"
     }
   }
 
@@ -380,6 +424,9 @@ widget "model availability" {
   state cfgOpen = false
 
   state page = 0 persist
+  // Colour scheme: 0 keeps the launcher theme, 1 is EVA light, 2 is the
+  // original EVA-UI amber-on-black treatment.
+  state evaTheme = 0 persist
   state modelFilter = "all"
   state busy1 = 0
   state busy2 = 0
@@ -405,6 +452,34 @@ widget "model availability" {
   state historyAt1 = 0 persist
   state historyAt2 = 0 persist
   state historyAt3 = 0 persist
+
+  // Palette: standard mode keeps the launcher colours; EVA light uses warm
+  // paper with ink and vermilion; EVA night matches the reference terminal.
+  let evaMode = evaTheme == 1 ? 1 : evaTheme == 2 ? 2 : 0
+  let evaOn = evaMode > 0
+  let evaLight = evaMode == 1
+  let evaNight = evaMode == 2
+  let uiBg = evaNight ? #060405 : evaLight ? #f2ece0 : background
+  let uiCard = evaNight ? #0d0807 : evaLight ? #fdf9f0 : alpha(surface, 0.55)
+  let uiSoft = evaNight ? #150c0a : evaLight ? #f4ecdf : alpha(surface, 0.4)
+  let uiField = evaNight ? #120a09 : evaLight ? #f6efe3 : alpha(background, 0.45)
+  let uiFg = evaNight ? #f4e8dc : evaLight ? #1b1512 : foreground
+  let uiMuted = evaNight ? #a89988 : evaLight ? #6b5d50 : muted
+  let uiBorder = evaNight ? #8c4a18 : evaLight ? #b5a28a : border
+  let uiAccent = evaNight ? #f08724 : evaLight ? #b83e07 : accent
+  let uiAccentInk = evaNight ? #060405 : evaLight ? #fffaf0 : background
+  let uiGreen = evaNight ? #5ee39b : evaLight ? #0b7a58 : green
+  let uiYellow = evaNight ? #f0b23a : evaLight ? #936100 : yellow
+  let uiRed = evaNight ? #e3392d : evaLight ? #c12017 : red
+  let uiBlue = evaNight ? #4c96ff : evaLight ? #245fc4 : blue
+  let uiGrid = evaNight ? #3a1d0e : evaLight ? #d8cbb8 : alpha(border, 0.22)
+  let uiGlow = evaNight ? #ffb15c : evaLight ? #e9863a : accent
+  let uiCardLine = evaOn ? alpha(uiAccent, evaNight ? 0.55 : 0.36) : alpha(uiBorder, 0.9)
+  let uiSoftLine = evaOn ? alpha(uiAccent, evaNight ? 0.38 : 0.28) : alpha(uiBorder, 0.7)
+  let uiChip = evaOn ? alpha(uiAccent, evaNight ? 0.12 : 0.10) : alpha(accent, 0.10)
+  let uiScan = alpha(uiAccent, evaNight ? 0.20 : evaLight ? 0.14 : 0.11)
+  let themeName = evaMode == 0 ? str.themeStd : evaMode == 1 ? str.themeLight : str.themeDark
+  let themeShort = evaMode == 0 ? str.themeStdShort : evaMode == 1 ? str.themeLightShort : str.themeDarkShort
 
   let postBase1 = trim(base1)
   let postBase2 = trim(base2)
@@ -1657,6 +1732,7 @@ if __name__ == "__main__":
   source b = file("~/.cache/omalauncher-model-status/state-p2/state.json") json
   source c = file("~/.cache/omalauncher-model-status/state-p3/state.json") json
   source now = clock every 1s
+  source modes = android.modes
 
   when page > 2 { page = 2 }
   when page < 0 { page = 0 }
@@ -1878,7 +1954,7 @@ if __name__ == "__main__":
     score: (results1[m] == null ? 3 : results1[m].state == "fail" ? 0 : results1[m].state == "ok" ? 2 : 1) * 10000000 - (results1[m] != null ? (results1[m].ttft_ms ?? results1[m].ms ?? 0) : 0)
   }).sortBy(x => x.score)
   let checked1 = total1 - untestedCount1
-  let stateTint1 = !on1 ? muted : run1 ? yellow : err1 != null || postErr1 != null ? red : msg1 != "" ? yellow : total1 == 0 || checked1 == 0 ? muted : ok1 == total1 ? green : ok1 > 0 ? yellow : red
+  let stateTint1 = !on1 ? uiMuted : run1 ? uiYellow : err1 != null || postErr1 != null ? uiRed : msg1 != "" ? uiYellow : total1 == 0 || checked1 == 0 ? uiMuted : ok1 == total1 ? uiGreen : ok1 > 0 ? uiYellow : uiRed
   let short1 = !on1 ? str.statusOff : run1 ? str.statusRun : err1 != null || postErr1 != null ? str.statusErr : msg1 != "" ? str.statusStop : total1 == 0 || checked1 == 0 ? str.statusIdle : ok1 == total1 ? str.statusOk : ok1 > 0 ? str.statusPartial : str.statusAlert
 
   // ---------------------------------------------------------------- slot 2
@@ -1974,7 +2050,7 @@ if __name__ == "__main__":
     score: (results2[m] == null ? 3 : results2[m].state == "fail" ? 0 : results2[m].state == "ok" ? 2 : 1) * 10000000 - (results2[m] != null ? (results2[m].ttft_ms ?? results2[m].ms ?? 0) : 0)
   }).sortBy(x => x.score)
   let checked2 = total2 - untestedCount2
-  let stateTint2 = !on2 ? muted : run2 ? yellow : err2 != null || postErr2 != null ? red : msg2 != "" ? yellow : total2 == 0 || checked2 == 0 ? muted : ok2 == total2 ? green : ok2 > 0 ? yellow : red
+  let stateTint2 = !on2 ? uiMuted : run2 ? uiYellow : err2 != null || postErr2 != null ? uiRed : msg2 != "" ? uiYellow : total2 == 0 || checked2 == 0 ? uiMuted : ok2 == total2 ? uiGreen : ok2 > 0 ? uiYellow : uiRed
   let short2 = !on2 ? str.statusOff : run2 ? str.statusRun : err2 != null || postErr2 != null ? str.statusErr : msg2 != "" ? str.statusStop : total2 == 0 || checked2 == 0 ? str.statusIdle : ok2 == total2 ? str.statusOk : ok2 > 0 ? str.statusPartial : str.statusAlert
 
   // ---------------------------------------------------------------- slot 3
@@ -2070,7 +2146,7 @@ if __name__ == "__main__":
     score: (results3[m] == null ? 3 : results3[m].state == "fail" ? 0 : results3[m].state == "ok" ? 2 : 1) * 10000000 - (results3[m] != null ? (results3[m].ttft_ms ?? results3[m].ms ?? 0) : 0)
   }).sortBy(x => x.score)
   let checked3 = total3 - untestedCount3
-  let stateTint3 = !on3 ? muted : run3 ? yellow : err3 != null || postErr3 != null ? red : msg3 != "" ? yellow : total3 == 0 || checked3 == 0 ? muted : ok3 == total3 ? green : ok3 > 0 ? yellow : red
+  let stateTint3 = !on3 ? uiMuted : run3 ? uiYellow : err3 != null || postErr3 != null ? uiRed : msg3 != "" ? uiYellow : total3 == 0 || checked3 == 0 ? uiMuted : ok3 == total3 ? uiGreen : ok3 > 0 ? uiYellow : uiRed
   let short3 = !on3 ? str.statusOff : run3 ? str.statusRun : err3 != null || postErr3 != null ? str.statusErr : msg3 != "" ? str.statusStop : total3 == 0 || checked3 == 0 ? str.statusIdle : ok3 == total3 ? str.statusOk : ok3 > 0 ? str.statusPartial : str.statusAlert
 
   // -------------------------------------------------------------- active slot
@@ -2124,7 +2200,7 @@ if __name__ == "__main__":
   let anyRun = run1 || run2 || run3
   let anyBusy = busy1 > 0 || busy2 > 0 || busy3 > 0
   let anyActive = anyRun || anyBusy
-  let proxyTint = anyActive ? yellow : green
+  let proxyTint = anyActive ? uiYellow : uiGreen
   let anyOn = on1 || on2 || on3
   let anyListable = (on1 && !run1 && busy1 == 0) || (on2 && !run2 && busy2 == 0) || (on3 && !run3 && busy3 == 0)
   let pStatusLabel = !pOn ? str.statusOff : pRun ? str.statusRun : pErr != null || pPostErr != null ? str.statusError : pMsg != "" ? str.statusStop : pTotal == 0 || pChecked == 0 ? str.statusIdle : pOk == pTotal ? str.statusNominal : pOk > 0 ? str.statusPartial : str.statusAlert
@@ -2137,9 +2213,49 @@ if __name__ == "__main__":
     pProblemCount > 0 ? str.tileProblems(pProblemCount, join(pProblemModels.take(3), ", ") + (pProblemCount > 3 ? " +${pProblemCount - 3}" : "")) :
     pOk > 0 ? str.tileOk(join(pOkModels.take(3), ", ") + (pOk > 3 ? " +${pOk - 3}" : "")) :
     pTotal == 0 ? str.tileEmptyList : pChecked == 0 ? str.tileLoaded : str.tileNoSuccess
-  let pTileInfoTint = !pOn ? muted : pRun ? yellow : pErr != null || pPostErr != null ? red : pMsg != "" || pProblemCount > 0 ? yellow : pOk > 0 ? green : muted
+  let pTileInfoTint = !pOn ? uiMuted : pRun ? uiYellow : pErr != null || pPostErr != null ? uiRed : pMsg != "" || pProblemCount > 0 ? uiYellow : pOk > 0 ? uiGreen : uiMuted
+  let evaStateLbl = !anyOn ? str.evaStandby : anyActive ? str.evaActive : pErr != null || pPostErr != null || pBad > 0 ? str.evaCritical : str.evaNominal
+  let evaStateTint = !anyOn ? uiMuted : anyActive ? uiBlue : pErr != null || pPostErr != null || pBad > 0 ? uiRed : uiGreen
+  let evaSyncPct = pTotal > 0 ? round(pOk / pTotal * 100) : -1
 
-  component StatTile(labelText, valueText, subText = "", tint = foreground) {
+  component SectionHead(titleText, codeText = "", rightText = "") {
+    Row {
+      gap: 6
+      align: center
+      Box { width: 2; height: 11; radius: 1; background: uiAccent }
+      Text {
+        text: titleText
+        font: mono
+        fontSize: 10
+        bold: true
+        color: uiAccent
+        letterSpacing: 0.7
+        weight: 1
+        maxLines: 1
+        animate color: tween(300ms, "ease")
+      }
+      if codeText != "" {
+        Text { text: codeText; font: mono; fontSize: 8; color: alpha(uiMuted, 0.85); letterSpacing: 0.7; maxLines: 1 }
+      }
+      if rightText != "" {
+        Text { text: rightText; font: mono; fontSize: 9; color: uiMuted; maxLines: 1 }
+      }
+    }
+  }
+
+  component PulseDot(tint, diam = 6) {
+    Canvas {
+      width: diam + 8
+      height: diam + 8
+      let c = (diam + 8) / 2
+      let t = time
+      let pulse = (t % 1.7) / 1.7
+      circle(c, c, diam / 2, fill: tint)
+      circle(c, c, diam / 2 + pulse * 5.5, stroke: alpha(tint, 0.75 * (1 - pulse)), width: 1)
+    }
+  }
+
+  component StatTile(labelText, valueText, subText = "", tint = uiFg) {
     Column {
       fill: width
       gap: 1
@@ -2147,16 +2263,34 @@ if __name__ == "__main__":
       radius: 6 * corners
       background: alpha(tint, 0.08)
       border: 1
-      borderColor: alpha(tint, 0.32)
-      Text { text: labelText; font: mono; fontSize: 9; bold: true; color: tint; letterSpacing: 0.8; maxLines: 1 }
-      Text { text: valueText; font: mono; fontSize: 21; bold: true; color: tint; maxLines: 1 }
+      borderColor: alpha(tint, 0.36)
+      clip: true
+      animate background: tween(300ms, "ease")
+      Row {
+        gap: 4
+        align: center
+        Box { width: 2; height: 8; radius: 1; background: tint }
+        Text {
+          text: labelText
+          font: mono
+          fontSize: 9
+          bold: true
+          color: tint
+          letterSpacing: 0.8
+          weight: 1
+          maxLines: 1
+          animate color: tween(260ms, "ease")
+        }
+        Box { width: 5; height: 1; background: alpha(tint, 0.65) }
+      }
+      Text { text: valueText; font: mono; fontSize: 21; bold: true; color: tint; maxLines: 1; animate color: tween(260ms, "ease") }
       if subText != "" {
-        Text { text: subText; fontSize: 9; color: muted; maxLines: 1 }
+        Text { text: subText; fontSize: 9; color: uiMuted; maxLines: 1 }
       }
     }
   }
 
-  component Donut(okN, badN, unkN, totalN, diam) {
+  component Donut(okN, badN, unkN, totalN, diam, live = false) {
     Canvas {
       width: diam
       height: diam
@@ -2170,25 +2304,35 @@ if __name__ == "__main__":
         let a = rad(i * 10)
         let major = i % 3 == 0
         let len = major ? 4 : 2
-        line(cx + sin(a) * (outer - len), cy - cos(a) * (outer - len), cx + sin(a) * outer, cy - cos(a) * outer, stroke: alpha(border, major ? 0.8 : 0.45), width: 0.6)
+        line(cx + sin(a) * (outer - len), cy - cos(a) * (outer - len), cx + sin(a) * outer, cy - cos(a) * outer, stroke: alpha(uiBorder, major ? 0.8 : 0.45), width: 0.6)
       }
-      circle(cx, cy, r, stroke: alpha(border, 0.65), width: s)
+      circle(cx, cy, r, stroke: alpha(uiBorder, 0.65), width: s)
       if totalN > 0 {
         let okS = okN / totalN * 360
         let badS = badN / totalN * 360
         let unkS = unkN / totalN * 360
         if okN >= totalN {
-          circle(cx, cy, r, stroke: green, width: s)
+          circle(cx, cy, r, stroke: uiGreen, width: s)
         } else {
-          if okS > 0 { arc(cx, cy, r, 0, okS, stroke: green, width: s) }
-          if badS > 0 { arc(cx, cy, r, okS, badS, stroke: red, width: s) }
-          if unkS > 0 { arc(cx, cy, r, okS + badS, unkS, stroke: yellow, width: s) }
+          if okS > 0 { arc(cx, cy, r, 0, okS, stroke: uiGreen, width: s) }
+          if badS > 0 { arc(cx, cy, r, okS, badS, stroke: uiRed, width: s) }
+          if unkS > 0 { arc(cx, cy, r, okS + badS, unkS, stroke: uiYellow, width: s) }
         }
       }
-      circle(cx, cy, r - s / 2 - (big ? 4 : 3), stroke: alpha(accent, 0.25), width: 0.8)
-      text(totalN > 0 ? "${round(okN / totalN * 100)}%" : "—", cx, cy - (big ? 5 : 0), size: big ? 23 : 14, align: center, color: totalN == 0 ? muted : okN >= totalN ? green : okN > 0 ? yellow : red, font: mono, bold: true)
+      circle(cx, cy, r - s / 2 - (big ? 4 : 3), stroke: alpha(uiAccent, 0.25), width: 0.8)
+      text(totalN > 0 ? "${round(okN / totalN * 100)}%" : "—", cx, cy - (big ? 5 : 0), size: big ? 23 : 14, align: center, color: totalN == 0 ? uiMuted : okN >= totalN ? uiGreen : okN > 0 ? uiYellow : uiRed, font: mono, bold: true)
       if big {
-        text("SYNC", cx, cy + 16, size: 8, align: center, color: muted, font: mono, letterSpacing: 1)
+        text(str.evaSync, cx, cy + 16, size: 8, align: center, color: uiMuted, font: mono, letterSpacing: 1)
+      }
+      if live {
+        let t = time
+        let sweep = (t * 95) % 360
+        let breathe = 0.5 + 0.5 * sin(t * 2.2)
+        circle(cx, cy, outer, stroke: alpha(uiAccent, 0.18 + 0.14 * breathe), width: 1)
+        arc(cx, cy, outer - 2, sweep, 54, stroke: alpha(uiAccent, 0.68), width: 1.6, cap: round)
+        let oa = rad(t * 62)
+        circle(cx + sin(oa) * (outer - 2.5), cy - cos(oa) * (outer - 2.5), 1.8, fill: uiAccent)
+        circle(cx + sin(oa + 2.1) * (outer - 2.5), cy - cos(oa + 2.1) * (outer - 2.5), 1.2, fill: uiBlue)
       }
     }
   }
@@ -2206,17 +2350,23 @@ if __name__ == "__main__":
         let bottom = height - 12
         let plotW = max(1, r - l)
         let plotH = max(1, bottom - top)
-        rect(0, 0, width, height, radius: 6 * corners, fill: alpha(surface, 0.55), stroke: alpha(border, 0.85), width: 1)
+        rect(0, 0, width, height, radius: 6 * corners, fill: uiCard, stroke: uiCardLine, width: 1)
+        line(6, 6, 14, 6, stroke: alpha(tint, 0.55), width: 1)
+        line(6, 6, 6, 14, stroke: alpha(tint, 0.55), width: 1)
+        line(width - 14, height - 6, width - 6, height - 6, stroke: alpha(tint, 0.55), width: 1)
+        line(width - 6, height - 14, width - 6, height - 6, stroke: alpha(tint, 0.55), width: 1)
         text(str.latencyOk, l, 11, size: 8, color: alpha(tint, 0.95), font: mono, bold: true, letterSpacing: 0.6)
         if len(msList) == 0 {
-          text(str.noDataLower, width / 2, height / 2 + 4, size: 9, color: muted, font: mono, align: center, letterSpacing: 0.8)
+          text(str.noDataLower, width / 2, height / 2 + 4, size: 9, color: uiMuted, font: mono, align: center, letterSpacing: 0.8)
         } else {
           let maxV = max(msList)
           let scale = maxV > 0 ? maxV : 1
           let n = len(msList)
           for g in range(3) {
             let y = top + plotH * g / 2
-            line(l, y, r, y, stroke: alpha(border, g == 2 ? 0.55 : 0.25), width: 0.5)
+            line(l, y, r, y, stroke: alpha(uiBorder, g == 2 ? 0.55 : 0.25), width: 0.5)
+            let x = l + plotW * g / 2
+            line(x, top, x, bottom, stroke: alpha(uiBorder, 0.14), width: 0.5)
           }
           let step = plotW / max(1, n)
           let bw = max(1.5, min(9, step * 0.62))
@@ -2224,12 +2374,12 @@ if __name__ == "__main__":
             let v = msList[i]
             let h = max(1.5, plotH * v / scale)
             let x = l + step * i + (step - bw) / 2
-            let col = v < 2000 ? green : v < 5000 ? yellow : red
+            let col = v < 2000 ? uiGreen : v < 5000 ? uiYellow : uiRed
             rect(x, bottom - h, bw, h, radius: min(bw / 2, 1.5), fill: alpha(col, 0.88))
           }
-          text(maxV >= 1000 ? "${fixed(maxV / 1000, 1)}${str.secShort}" : "${round(maxV)}${str.msShort}", r, 11, size: 8, color: muted, font: mono, align: end)
+          text(maxV >= 1000 ? "${fixed(maxV / 1000, 1)}${str.secShort}" : "${round(maxV)}${str.msShort}", r, 11, size: 8, color: uiMuted, font: mono, align: end)
           text("${n} OK", r, bottom + 6, size: 8, color: alpha(tint, 0.9), font: mono, align: end)
-          text("0", l, bottom + 6, size: 8, color: muted, font: mono)
+          text("0", l, bottom + 6, size: 8, color: uiMuted, font: mono)
         }
       }
     }
@@ -2251,11 +2401,15 @@ if __name__ == "__main__":
         let n = max(1, len(bucketCounts))
         let maxCount = max(bucketCounts)
         let scale = maxCount > 0 ? maxCount : 1
+        let t = time
+        let liveA = 0.4 + 0.6 * (0.5 + 0.5 * sin(t * 3.2))
+        circle(r - 2, 7, 2, fill: alpha(uiRed, liveA))
+        text("LIVE", r - 7, 7, size: 7, color: alpha(uiMuted, 0.85), font: mono, align: end, letterSpacing: 0.6)
         for g in range(5) {
           let y = top + plotH * g / 4
-          line(l, y, r, y, stroke: alpha(border, g == 4 ? 0.8 : 0.35), width: g == 4 ? 1 : 0.5)
+          line(l, y, r, y, stroke: alpha(uiBorder, g == 4 ? 0.8 : 0.35), width: g == 4 ? 1 : 0.5)
           let val = maxCount > 0 ? round(maxCount * (4 - g) / 4) : 0
-          text("${val}", l - 5, y, size: 8, color: muted, font: mono, align: end)
+          text("${val}", l - 5, y, size: 8, color: uiMuted, font: mono, align: end)
         }
         for i in range(n) {
           let step = plotW / n
@@ -2264,12 +2418,25 @@ if __name__ == "__main__":
           let x = l + step * i + (step - bw) / 2
           let h = c > 0 ? max(2, plotH * c / scale) : 0
           let y = bottom - h
-          let col = i <= 1 ? green : i == 2 ? yellow : red
+          let col = i <= 1 ? uiGreen : i == 2 ? uiYellow : uiRed
           if c > 0 {
-            rect(x, y, bw, h, radius: min(bw / 2, 3), fill: alpha(col, 0.85))
+            rect(x, y, bw, h, radius: min(bw / 2, 3), fill: linear(0, y, 0, bottom, [alpha(col, 0.95), alpha(col, 0.32)]))
+            rect(x, y, bw, min(3, h), radius: min(bw / 2, 2), fill: alpha(uiGlow, 0.35 + 0.30 * (0.5 + 0.5 * sin(t * 2.6 + i))))
           }
-          text("${c}", x + bw / 2, c > 0 ? y - 8 : bottom - 8, size: 9, color: c > 0 ? col : alpha(muted, 0.6), font: mono, bold: c > 0, align: center)
-          text(bucketLabels[i], x + bw / 2, bottom + 13, size: 8, color: muted, font: mono, align: center)
+        }
+        let scanX = l + ((t * 38) % plotW)
+        line(scanX, top, scanX, bottom, stroke: alpha(uiAccent, 0.30), width: 1)
+        rect(scanX - 12, top, 12, plotH, fill: linear(scanX - 12, 0, scanX, 0, [alpha(uiAccent, 0), alpha(uiAccent, 0.07)]))
+        for i in range(n) {
+          let step = plotW / n
+          let bw = max(4, min(28, step * 0.58))
+          let c = bucketCounts[i]
+          let x = l + step * i + (step - bw) / 2
+          let h = c > 0 ? max(2, plotH * c / scale) : 0
+          let y = bottom - h
+          let col = i <= 1 ? uiGreen : i == 2 ? uiYellow : uiRed
+          text("${c}", x + bw / 2, c > 0 ? y - 8 : bottom - 8, size: 9, color: c > 0 ? col : alpha(uiMuted, 0.6), font: mono, bold: c > 0, align: center)
+          text(bucketLabels[i], x + bw / 2, bottom + 13, size: 8, color: uiMuted, font: mono, align: center)
         }
       }
     }
@@ -2288,31 +2455,42 @@ if __name__ == "__main__":
         let bottom = height - 16
         let plotW = max(1, r - l)
         let plotH = max(1, bottom - top)
+        let t = time
         for g in range(3) {
           let y = top + plotH * g / 2
-          line(l, y, r, y, stroke: alpha(border, g == 2 ? 0.8 : 0.4), width: g == 2 ? 1 : 0.5)
-          text(g == 0 ? "100" : g == 1 ? "50" : "0", l - 6, y, size: 8, color: muted, font: mono, align: end)
+          line(l, y, r, y, stroke: alpha(uiBorder, g == 2 ? 0.8 : 0.4), width: g == 2 ? 1 : 0.5)
+          text(g == 0 ? "100" : g == 1 ? "50" : "0", l - 6, y, size: 8, color: uiMuted, font: mono, align: end)
         }
         let n = len(trendValues)
         if n == 0 {
-          text(str.noHistory, (l + r) / 2, (top + bottom) / 2, size: 9, color: muted, font: mono, align: center, letterSpacing: 1)
+          let na = 0.55 + 0.35 * (0.5 + 0.5 * sin(t * 2.4))
+          text(str.noHistory, (l + r) / 2, (top + bottom) / 2, size: 9, color: alpha(uiMuted, na), font: mono, align: center, letterSpacing: 1)
+          let sx = l + ((t * 24) % plotW)
+          line(sx, top, sx, bottom, stroke: alpha(uiAccent, 0.22), width: 1)
         } else {
           for i in range(4) {
             let x = l + plotW * i / 3
-            line(x, top, x, bottom, stroke: alpha(border, 0.22), width: 0.5)
+            line(x, top, x, bottom, stroke: alpha(uiBorder, 0.22), width: 0.5)
           }
           let pts = range(n).map(i => [l + (n == 1 ? plotW : plotW * i / (n - 1)), top + plotH * (1 - clamp(trendValues[i], 0, 100) / 100)])
           if n > 1 {
             let areaPts = [[pts[0][0], bottom]] + pts + [[pts[n - 1][0], bottom]]
             path(areaPts, closed: true, fill: linear(0, top, 0, bottom, [alpha(tint, 0.32), alpha(tint, 0.02)]))
+            path(pts, stroke: alpha(tint, 0.18), width: 5, cap: round)
             path(pts, stroke: tint, width: 2, cap: round)
           }
+          let sx = l + ((t * 28) % plotW)
+          line(sx, top, sx, bottom, stroke: alpha(uiAccent, 0.22), width: 1)
           let lastPt = pts[n - 1]
           let lastVal = round(clamp(trendValues[n - 1], 0, 100))
-          circle(lastPt[0], lastPt[1], 3.5, fill: tint)
-          circle(lastPt[0], lastPt[1], 6.5, stroke: alpha(tint, 0.35), width: 1.2)
+          let pulse = 0.5 + 0.5 * sin(t * 3.0)
+          let ping = (t * 0.8) % 1
+          circle(lastPt[0], lastPt[1], 6.2 + pulse * 1.8, stroke: alpha(tint, 0.35 + 0.25 * pulse), width: 1.1)
+          circle(lastPt[0], lastPt[1], 6.5 + ping * 16, stroke: alpha(tint, 0.45 * (1 - ping)), width: 1)
+          circle(lastPt[0], lastPt[1], 3.6, fill: uiGlow)
+          circle(lastPt[0], lastPt[1], 1.6, fill: uiBg)
           let labY = lastPt[1] < top + 18 ? lastPt[1] + 14 : lastPt[1] - 11
-          rect(lastPt[0] - 38, labY - 7, 36, 14, radius: 3, fill: alpha(background, 0.86), stroke: alpha(tint, 0.35), width: 0.7)
+          rect(lastPt[0] - 38, labY - 7, 36, 14, radius: 3, fill: alpha(uiBg, 0.9), stroke: alpha(tint, 0.4), width: 0.7)
           text("${lastVal}%", lastPt[0] - 6, labY, size: 9, color: tint, font: mono, bold: true, align: end)
         }
       }
@@ -2325,40 +2503,42 @@ if __name__ == "__main__":
       gap: 3
       padding: [9, 7]
       radius: 6 * corners
-      background: alpha(red, 0.08)
+      background: alpha(uiRed, evaOn ? 0.10 : 0.08)
       border: 1
-      borderColor: alpha(red, 0.35)
+      borderColor: alpha(uiRed, 0.38)
+      clip: true
+      animate background: tween(240ms, "ease")
       Row {
         gap: 8
         align: center
-        Text { text: label; font: mono; fontSize: 9; bold: true; color: red; weight: 1; maxLines: 2; letterSpacing: 0.4 }
+        Text { text: label; font: mono; fontSize: 9; bold: true; color: uiRed; weight: 1; maxLines: 2; letterSpacing: 0.4 }
         Text {
           text: str.copyShort
           font: mono
           fontSize: 8
           bold: true
-          color: red
+          color: uiRed
           letterSpacing: 0.5
           padding: [9, 5]
           radius: 4 * corners
-          background: alpha(red, 0.12)
+          background: alpha(uiRed, 0.12)
           border: 1
-          borderColor: alpha(red, 0.35)
+          borderColor: alpha(uiRed, 0.38)
           maxLines: 1
           onTap: { copy(copyText); haptic() }
         }
       }
       if desc != null && desc != "" {
-        Text { text: desc; fontSize: 10; color: foreground; maxLines: 3 }
+        Text { text: desc; fontSize: 10; color: uiFg; maxLines: 3 }
       }
       if raw != null && raw != "" {
-        Text { text: raw; fontSize: 10; color: muted; maxLines: 4 }
+        Text { text: raw; fontSize: 10; color: uiMuted; maxLines: 4 }
       }
     }
   }
 
   component ModelRow(rowM, rowR, rowSt) {
-    let rowTint = rowSt == "ok" ? green : rowSt == "fail" ? red : rowSt == "unknown" ? yellow : muted
+    let rowTint = rowSt == "ok" ? uiGreen : rowSt == "fail" ? uiRed : rowSt == "unknown" ? uiYellow : uiMuted
     let rowCode = rowR != null && rowR.code != null && rowR.code > 0 ? rowR.code : 0
     let rowMsg = rowSt == "ok" || rowSt == "untested" ? "" : (rowR != null && rowR.msg != null && rowR.msg != "" ? rowR.msg : rowCode > 0 ? str.httpCode(rowCode) : str.noAnswer)
     let rowTtftRaw = rowR != null && (rowR.ttft_ms ?? rowR.ms) != null && (rowR.ttft_ms ?? rowR.ms) >= 0 ? (rowR.ttft_ms ?? rowR.ms) : -1
@@ -2387,9 +2567,9 @@ if __name__ == "__main__":
       gap: 3
       padding: [7, 6]
       radius: 6 * corners
-      background: rowSt == "ok" || rowSt == "untested" ? alpha(surface, 0.45) : alpha(rowTint, 0.07)
+      background: rowSt == "ok" || rowSt == "untested" ? uiSoft : alpha(rowTint, evaOn ? 0.09 : 0.07)
       border: 1
-      borderColor: rowSt == "ok" || rowSt == "untested" ? alpha(border, 0.75) : alpha(rowTint, 0.32)
+      borderColor: rowSt == "ok" || rowSt == "untested" ? uiSoftLine : alpha(rowTint, 0.36)
       clip: true
       onTap: { copy(rowCopy); haptic() }
       Row {
@@ -2402,22 +2582,22 @@ if __name__ == "__main__":
           radius: 4 * corners
           background: alpha(rowTint, 0.14)
           border: 1
-          borderColor: alpha(rowTint, 0.45)
+          borderColor: alpha(rowTint, 0.48)
           Text { text: rowBadge; font: mono; fontSize: 8; bold: true; color: rowTint; letterSpacing: 0.4; maxLines: 1; align: center }
         }
-        Text { text: rowM; font: mono; fontSize: 10; color: rowSt == "untested" ? muted : foreground; weight: 1; maxLines: 1 }
+        Text { text: rowM; font: mono; fontSize: 10; color: rowSt == "untested" ? uiMuted : uiFg; weight: 1; maxLines: 1 }
         Column {
           gap: 1
           width: 72
-          Text { text: str.rowTtft + " " + (rowSt == "ok" ? rowTtft : "—"); font: mono; fontSize: 8; bold: rowSt == "ok"; color: rowSt == "ok" ? (rowTtftRaw >= 5000 ? red : rowTtftRaw >= 2000 ? yellow : green) : muted; align: end; maxLines: 1 }
-          Text { text: str.rowPing + " " + (rowSt == "ok" ? rowPingTxt : "—"); font: mono; fontSize: 7; color: muted; align: end; maxLines: 1 }
+          Text { text: str.rowTtft + " " + (rowSt == "ok" ? rowTtft : "—"); font: mono; fontSize: 8; bold: rowSt == "ok"; color: rowSt == "ok" ? (rowTtftRaw >= 5000 ? uiRed : rowTtftRaw >= 2000 ? uiYellow : uiGreen) : uiMuted; align: end; maxLines: 1 }
+          Text { text: str.rowPing + " " + (rowSt == "ok" ? rowPingTxt : "—"); font: mono; fontSize: 7; color: uiMuted; align: end; maxLines: 1 }
         }
-        Text { text: str.copyShort; font: mono; fontSize: 7; color: alpha(accent, 0.85); letterSpacing: 0.5; width: 28; align: end; maxLines: 1 }
+        Text { text: str.copyShort; font: mono; fontSize: 7; color: alpha(uiAccent, 0.9); letterSpacing: 0.5; width: 28; align: end; maxLines: 1 }
       }
       if rowSt == "fail" || rowSt == "unknown" {
         Text { text: rowMsg; fontSize: 9; color: rowTint; maxLines: 1 }
         if rowDesc != "" {
-          Text { text: rowDesc; fontSize: 9; color: muted; maxLines: 1 }
+          Text { text: rowDesc; fontSize: 9; color: uiMuted; maxLines: 1 }
         }
       }
     }
@@ -2431,16 +2611,17 @@ if __name__ == "__main__":
         weight: 1
         align: center
         radius: 5 * corners
-        background: pPage == 0 ? alpha(accent, 0.14) : alpha(surface, 0.45)
+        background: pPage == 0 ? alpha(uiAccent, 0.14) : uiSoft
         border: 1
-        borderColor: pPage == 0 ? accent : alpha(border, 0.85)
+        borderColor: pPage == 0 ? uiAccent : uiSoftLine
         clip: true
+        animate background: tween(220ms, "ease")
         onTap: { haptic(); page = 0; modelFilter = "all"; cfgOpen = false; fLabel = ""; fUrl = ""; fConc = ""; fKey = "" }
         Row {
           gap: 5
           align: center
           Box { width: 5; height: 5; radius: 2.5; background: stateTint1 }
-          Text { text: "${tab1}${on1 ? "  ${ok1}/${total1}" : "  —"}"; font: mono; fontSize: tabFont; bold: pPage == 0; color: pPage == 0 ? accent : muted; letterSpacing: 0.3; maxLines: 1 }
+          Text { text: "${tab1}${on1 ? "  ${ok1}/${total1}" : "  —"}"; font: mono; fontSize: tabFont; bold: pPage == 0; color: pPage == 0 ? uiAccent : uiMuted; letterSpacing: 0.3; maxLines: 1; animate color: tween(220ms, "ease") }
         }
       }
       Box {
@@ -2448,16 +2629,17 @@ if __name__ == "__main__":
         weight: 1
         align: center
         radius: 5 * corners
-        background: pPage == 1 ? alpha(accent, 0.14) : alpha(surface, 0.45)
+        background: pPage == 1 ? alpha(uiAccent, 0.14) : uiSoft
         border: 1
-        borderColor: pPage == 1 ? accent : alpha(border, 0.85)
+        borderColor: pPage == 1 ? uiAccent : uiSoftLine
         clip: true
+        animate background: tween(220ms, "ease")
         onTap: { haptic(); page = 1; modelFilter = "all"; cfgOpen = false; fLabel = ""; fUrl = ""; fConc = ""; fKey = "" }
         Row {
           gap: 5
           align: center
           Box { width: 5; height: 5; radius: 2.5; background: stateTint2 }
-          Text { text: "${tab2}${on2 ? "  ${ok2}/${total2}" : "  —"}"; font: mono; fontSize: tabFont; bold: pPage == 1; color: pPage == 1 ? accent : muted; letterSpacing: 0.3; maxLines: 1 }
+          Text { text: "${tab2}${on2 ? "  ${ok2}/${total2}" : "  —"}"; font: mono; fontSize: tabFont; bold: pPage == 1; color: pPage == 1 ? uiAccent : uiMuted; letterSpacing: 0.3; maxLines: 1; animate color: tween(220ms, "ease") }
         }
       }
       Box {
@@ -2465,16 +2647,17 @@ if __name__ == "__main__":
         weight: 1
         align: center
         radius: 5 * corners
-        background: pPage == 2 ? alpha(accent, 0.14) : alpha(surface, 0.45)
+        background: pPage == 2 ? alpha(uiAccent, 0.14) : uiSoft
         border: 1
-        borderColor: pPage == 2 ? accent : alpha(border, 0.85)
+        borderColor: pPage == 2 ? uiAccent : uiSoftLine
         clip: true
+        animate background: tween(220ms, "ease")
         onTap: { haptic(); page = 2; modelFilter = "all"; cfgOpen = false; fLabel = ""; fUrl = ""; fConc = ""; fKey = "" }
         Row {
           gap: 5
           align: center
           Box { width: 5; height: 5; radius: 2.5; background: stateTint3 }
-          Text { text: "${tab3}${on3 ? "  ${ok3}/${total3}" : "  —"}"; font: mono; fontSize: tabFont; bold: pPage == 2; color: pPage == 2 ? accent : muted; letterSpacing: 0.3; maxLines: 1 }
+          Text { text: "${tab3}${on3 ? "  ${ok3}/${total3}" : "  —"}"; font: mono; fontSize: tabFont; bold: pPage == 2; color: pPage == 2 ? uiAccent : uiMuted; letterSpacing: 0.3; maxLines: 1; animate color: tween(220ms, "ease") }
         }
       }
     }
@@ -2490,10 +2673,11 @@ if __name__ == "__main__":
           weight: 1
           align: center
           radius: 6 * corners
-          background: pBusy ? alpha(surface, 0.4) : !pOn ? alpha(surface, 0.3) : pRun ? alpha(red, 0.1) : alpha(accent, 0.14)
+          background: pBusy || !pOn ? uiSoft : pRun ? alpha(uiRed, 0.10) : alpha(uiAccent, 0.14)
           border: 1
-          borderColor: pBusy ? alpha(border, 0.55) : !pOn ? alpha(border, 0.5) : pRun ? alpha(red, 0.55) : alpha(accent, 0.7)
+          borderColor: pBusy ? alpha(uiBorder, 0.55) : !pOn ? alpha(uiBorder, 0.5) : pRun ? alpha(uiRed, 0.55) : alpha(uiAccent, 0.7)
           clip: true
+          animate background: tween(220ms, "ease")
           onTap: {
             haptic()
             if !pBusy && pOn {
@@ -2539,9 +2723,10 @@ if __name__ == "__main__":
             fontSize: fontMain
             bold: true
             letterSpacing: 0.2
-            color: pBusy || !pOn ? alpha(muted, 0.7) : pRun ? red : accent
+            color: pBusy || !pOn ? alpha(uiMuted, 0.7) : pRun ? uiRed : uiAccent
             maxLines: 1
             align: center
+            animate color: tween(180ms, "ease")
           }
         }
         Box {
@@ -2549,10 +2734,11 @@ if __name__ == "__main__":
           weight: 1
           align: center
           radius: 6 * corners
-          background: anyRun ? alpha(red, 0.10) : alpha(surface, 0.4)
+          background: anyRun ? alpha(uiRed, 0.10) : uiSoft
           border: 1
-          borderColor: anyRun ? alpha(red, 0.55) : alpha(border, 0.65)
+          borderColor: anyRun ? alpha(uiRed, 0.55) : alpha(uiBorder, 0.65)
           clip: true
+          animate background: tween(220ms, "ease")
           onTap: {
             haptic()
             if anyRun {
@@ -2604,9 +2790,10 @@ if __name__ == "__main__":
             fontSize: fontMain
             bold: true
             letterSpacing: 0.2
-            color: !anyRun && !anyOn ? alpha(muted, 0.6) : anyBusy ? alpha(muted, 0.6) : anyRun ? red : foreground
+            color: !anyRun && !anyOn ? alpha(uiMuted, 0.6) : anyBusy ? alpha(uiMuted, 0.6) : anyRun ? uiRed : uiFg
             maxLines: 1
             align: center
+            animate color: tween(180ms, "ease")
           }
         }
       }
@@ -2617,10 +2804,11 @@ if __name__ == "__main__":
           weight: 1
           align: center
           radius: 6 * corners
-          background: alpha(surface, 0.3)
+          background: uiSoft
           border: 1
-          borderColor: alpha(border, 0.6)
+          borderColor: alpha(uiBorder, 0.6)
           clip: true
+          animate background: tween(220ms, "ease")
           onTap: {
             haptic()
             if !pRun && !pBusy && pOn {
@@ -2645,17 +2833,18 @@ if __name__ == "__main__":
               }
             }
           }
-          Text { text: str.list; font: mono; fontSize: fontMain; bold: true; letterSpacing: 0.2; color: !pOn || pRun || pBusy ? alpha(muted, 0.6) : foreground; maxLines: 1; align: center }
+          Text { text: str.list; font: mono; fontSize: fontMain; bold: true; letterSpacing: 0.2; color: !pOn || pRun || pBusy ? alpha(uiMuted, 0.6) : uiFg; maxLines: 1; align: center; animate color: tween(180ms, "ease") }
         }
         Box {
           height: rowH
           weight: 1
           align: center
           radius: 6 * corners
-          background: alpha(surface, 0.3)
+          background: uiSoft
           border: 1
-          borderColor: alpha(border, 0.6)
+          borderColor: alpha(uiBorder, 0.6)
           clip: true
+          animate background: tween(220ms, "ease")
           onTap: {
             haptic()
             if anyListable {
@@ -2682,7 +2871,7 @@ if __name__ == "__main__":
               }
             }
           }
-          Text { text: str.listAll; font: mono; fontSize: fontMain; bold: true; letterSpacing: 0.2; color: anyListable ? foreground : alpha(muted, 0.6); maxLines: 1; align: center }
+          Text { text: str.listAll; font: mono; fontSize: fontMain; bold: true; letterSpacing: 0.2; color: anyListable ? uiFg : alpha(uiMuted, 0.6); maxLines: 1; align: center; animate color: tween(180ms, "ease") }
         }
       }
     }
@@ -2696,9 +2885,9 @@ if __name__ == "__main__":
     Row {
       gap: 6
       align: center
-      Box { width: 3; height: 16; radius: 1.5; background: accent }
+      Box { width: 3; height: 16; radius: 1.5; background: uiAccent }
       Text {
-        spans: [{text: str.tileTitle, bold: true, color: foreground}, {text: " // " + str.tileCode, color: muted}]
+        spans: [{text: str.tileTitle, bold: true, color: uiFg}, {text: " // " + str.tileCode, color: uiMuted}]
         font: mono
         fontSize: 10
         letterSpacing: 0.7
@@ -2707,17 +2896,32 @@ if __name__ == "__main__":
       }
       Box { width: 6; height: 6; radius: 3; background: proxyTint }
       Text {
+        text: themeShort
+        font: mono
+        fontSize: 8
+        bold: true
+        color: uiAccent
+        letterSpacing: 0.3
+        padding: [10, 5]
+        radius: 5 * corners
+        background: uiChip
+        border: 1
+        borderColor: alpha(uiAccent, 0.5)
+        maxLines: 1
+        onTap: { haptic(); evaTheme = evaMode == 0 ? 1 : evaMode == 1 ? 2 : 0 }
+      }
+      Text {
         text: str.openScreen
         font: mono
         fontSize: 9
         bold: true
-        color: accent
+        color: uiAccent
         letterSpacing: 0.4
         padding: [10, 5]
         radius: 5 * corners
-        background: alpha(accent, 0.10)
+        background: uiChip
         border: 1
-        borderColor: alpha(accent, 0.5)
+        borderColor: alpha(uiAccent, 0.5)
         maxLines: 1
         onTap: { haptic(); screen() }
       }
@@ -2734,7 +2938,7 @@ if __name__ == "__main__":
         text: !pOn ? str.noUrl : pRun ? (pPhase == "list" ? str.fetchingList : str.tileChecked(pChecked, pTotal, pOk)) : pPostErr != null ? str.requestError : pAgeTxt != null ? pAgeTxt : str.noData
         font: mono
         fontSize: 8
-        color: muted
+        color: uiMuted
         weight: 1
         align: end
         maxLines: 1
@@ -2744,13 +2948,13 @@ if __name__ == "__main__":
     Row {
       gap: 5
       align: center
-      StatTile { labelText: "OK"; valueText: "${pOk}"; tint: green; weight: 1 }
-      StatTile { labelText: "FAIL"; valueText: "${pBad}"; tint: red; weight: 1 }
-      StatTile { labelText: "?"; valueText: "${pNoData}"; tint: yellow; weight: 1 }
+      StatTile { labelText: "OK"; valueText: "${pOk}"; tint: uiGreen; weight: 1 }
+      StatTile { labelText: "FAIL"; valueText: "${pBad}"; tint: uiRed; weight: 1 }
+      StatTile { labelText: "?"; valueText: "${pNoData}"; tint: uiYellow; weight: 1 }
       Donut { okN: pOk; badN: pBad; unkN: pNoData; totalN: pTotal; diam: 58 }
     }
 
-    TileLatency { msList: pOkMs; tint: accent; chartH: 76 }
+    TileLatency { msList: pOkMs; tint: uiAccent; chartH: 76 }
 
     Text { text: pTileInfo; fontSize: 9; color: pTileInfoTint; maxLines: 1 }
 
@@ -2764,95 +2968,200 @@ if __name__ == "__main__":
     title: str.screenTitle
     Column {
       gap: 0
+      background: uiBg
+      animate background: tween(300ms, "ease")
       Column {
-        gap: 6
-        padding: [12, 10, 12, 8]
+        gap: 4
+        padding: [8, 3, 8, 4]
         Row {
-          gap: 8
+          gap: 6
           align: center
-          Box { width: 3; height: 28; radius: 1.5; background: accent }
+          Box { width: 3; height: 22; radius: 1.5; background: uiAccent; animate background: tween(300ms, "ease") }
           Column {
             gap: 0
             weight: 1
-            Text {
-              spans: [{text: str.brand + str.brandTail, bold: true, color: accent}]
-              font: mono
-              fontSize: 9
-              letterSpacing: 1
-              maxLines: 1
+            Row {
+              gap: 6
+              align: center
+              Text {
+                spans: [{text: str.brand + str.brandTail, bold: true, color: uiAccent}]
+                font: mono
+                fontSize: 9
+                letterSpacing: 0.8
+                maxLines: 1
+                animate color: tween(300ms, "ease")
+              }
+              Row {
+                gap: 3
+                align: center
+                PulseDot { tint: proxyTint; diam: 4 }
+                Text { text: str.proxy + " " + (anyActive ? str.statusRun : str.statusIdle); font: mono; fontSize: 7; bold: true; color: proxyTint; letterSpacing: 0.3; maxLines: 1 }
+              }
             }
-            Text { text: str.headerSub; font: mono; fontSize: 10; bold: true; color: foreground; letterSpacing: 0.5; maxLines: 1 }
+            Row {
+              gap: 5
+              align: center
+              Text { text: str.headerSub; font: mono; fontSize: 8; bold: true; color: uiFg; letterSpacing: 0.4; maxLines: 1; weight: 1; animate color: tween(300ms, "ease") }
+              Text { text: "// " + str.evaUnit; font: mono; fontSize: 7; color: uiMuted; letterSpacing: 0.4; maxLines: 1 }
+            }
           }
           Row {
-            gap: 5
+            gap: 4
             align: center
-            Box { width: 6; height: 6; radius: 3; background: proxyTint }
-            Text { text: str.proxy + " " + (anyActive ? str.statusRun : str.statusIdle); font: mono; fontSize: 8; bold: true; color: proxyTint; letterSpacing: 0.5; maxLines: 1 }
+            Text { text: str.themeCycle; font: mono; fontSize: 7; color: uiMuted; letterSpacing: 0.3; maxLines: 1 }
+            Text {
+              text: themeShort + " ›"
+              font: mono
+              fontSize: 8
+              bold: true
+              color: uiAccent
+              letterSpacing: 0.3
+              padding: [6, 4]
+              radius: 4 * corners
+              background: uiChip
+              border: 1
+              borderColor: alpha(uiAccent, 0.5)
+              maxLines: 1
+              animate color: tween(300ms, "ease")
+              onTap: { haptic(); evaTheme = evaMode == 0 ? 1 : evaMode == 1 ? 2 : 0 }
+            }
           }
         }
-        ProviderTabs { tabH: 34; tabFont: 10 }
-        ActionRows { rowH: 38; fontMain: 10; withLabel: true }
+        Row {
+          gap: 4
+          Column {
+            weight: 1
+            gap: 0
+            padding: [4, 5]
+            radius: 4 * corners
+            background: uiChip
+            border: 1
+            borderColor: uiSoftLine
+            clip: true
+            animate background: tween(300ms, "ease")
+            Text { text: str.evaStatusPlate; font: mono; fontSize: 7; color: uiMuted; letterSpacing: 0.4; maxLines: 1 }
+            Row {
+              gap: 3
+              align: center
+              PulseDot { tint: evaStateTint; diam: 4 }
+              Text { text: evaStateLbl; font: mono; fontSize: 8; bold: true; color: evaStateTint; letterSpacing: 0.2; maxLines: 1; animate color: tween(300ms, "ease") }
+            }
+          }
+          Column {
+            weight: 1
+            gap: 0
+            padding: [4, 5]
+            radius: 4 * corners
+            background: uiChip
+            border: 1
+            borderColor: uiSoftLine
+            clip: true
+            animate background: tween(300ms, "ease")
+            Text { text: str.evaSynchroRatio; font: mono; fontSize: 7; color: uiMuted; letterSpacing: 0.4; maxLines: 1 }
+            Text { text: evaSyncPct >= 0 ? "${evaSyncPct}%" : "—"; font: mono; fontSize: 8; bold: true; color: evaSyncPct >= 100 ? uiGreen : evaSyncPct >= 0 ? uiAccent : uiMuted; letterSpacing: 0.2; maxLines: 1; animate color: tween(300ms, "ease") }
+          }
+          Column {
+            weight: 1
+            gap: 0
+            padding: [4, 5]
+            radius: 4 * corners
+            background: uiChip
+            border: 1
+            borderColor: uiSoftLine
+            clip: true
+            animate background: tween(300ms, "ease")
+            Text { text: str.evaCountdown; font: mono; fontSize: 7; color: uiMuted; letterSpacing: 0.4; maxLines: 1 }
+            Text { text: !pOn ? str.evaStandby : pRun ? str.evaActive : pAge != null ? (pAge == "now" ? str.evaNominal : pAge) : str.noData; font: mono; fontSize: 8; bold: true; color: pRun ? uiYellow : pAge != null ? uiGreen : uiMuted; letterSpacing: 0.2; maxLines: 1; animate color: tween(300ms, "ease") }
+          }
+          Column {
+            weight: 1
+            gap: 0
+            padding: [4, 5]
+            radius: 4 * corners
+            background: uiChip
+            border: 1
+            borderColor: uiSoftLine
+            clip: true
+            animate background: tween(300ms, "ease")
+            Text { text: str.evaField; font: mono; fontSize: 7; color: uiMuted; letterSpacing: 0.4; maxLines: 1 }
+            Row {
+              gap: 3
+              align: center
+              Box { width: 4; height: 4; radius: 2; background: pOn ? uiAccent : uiMuted; animate background: tween(300ms, "ease") }
+              Text { text: pOn ? str.evaPatternBlue : str.evaStandby; font: mono; fontSize: 8; bold: true; color: pOn ? uiAccent : uiMuted; letterSpacing: 0.2; maxLines: 1; animate color: tween(300ms, "ease") }
+            }
+          }
+        }
+        ProviderTabs { tabH: 32; tabFont: 9 }
+        ActionRows { rowH: 34; fontMain: 9; withLabel: true }
       }
-      Box { height: 1; fill: width; background: alpha(border, 0.7) }
+      Box { height: 1; fill: width; background: alpha(uiBorder, 0.7) }
 
       Column {
         scroll: true
         weight: 1
-        gap: 10
-        padding: [12, 8, 12, 16]
+        gap: 8
+        padding: [8, 6, 8, 12]
 
         Column {
           fill: width
           gap: 8
           padding: [10, 9]
           radius: 8 * corners
-          background: alpha(surface, 0.55)
+          background: uiCard
           border: 1
-          borderColor: alpha(border, 0.9)
+          borderColor: uiCardLine
+          clip: true
+          animate background: tween(300ms, "ease")
           Row {
             gap: 8
             align: center
             Column {
               gap: 1
               weight: 1
-              Text { text: pFull; font: mono; fontSize: 11; bold: true; color: foreground; maxLines: 1 }
-              Text { text: pOn ? "${pUrl} · OpenAI-compatible" : str.notConfiguredLine; font: mono; fontSize: 8; color: pOn ? muted : yellow; maxLines: 1 }
+              Text { text: pFull; font: mono; fontSize: 11; bold: true; color: uiFg; maxLines: 1; animate color: tween(300ms, "ease") }
+              Text { text: pOn ? "${pUrl} · OpenAI-compatible" : str.notConfiguredLine; font: mono; fontSize: 8; color: pOn ? uiMuted : uiYellow; maxLines: 1 }
             }
-            Text {
-              text: pStatusLabel
-              font: mono
-              fontSize: 9
-              bold: true
-              color: pStatusTint
-              letterSpacing: 0.8
-              padding: [9, 5]
-              radius: 5 * corners
-              background: alpha(pStatusTint, 0.12)
-              border: 1
-              borderColor: alpha(pStatusTint, 0.5)
-              maxLines: 1
+            Row {
+              gap: 5
+              align: center
+              PulseDot { tint: pStatusTint; diam: 5 }
+              Text {
+                text: pStatusLabel
+                font: mono
+                fontSize: 9
+                bold: true
+                color: pStatusTint
+                letterSpacing: 0.8
+                padding: [9, 5]
+                radius: 5 * corners
+                background: alpha(pStatusTint, 0.12)
+                border: 1
+                borderColor: alpha(pStatusTint, 0.5)
+                maxLines: 1
+              }
             }
           }
           if !pOn {
-            Text { text: str.notConfiguredBanner; fontSize: 10; color: yellow; maxLines: 3 }
+            Text { text: str.notConfiguredBanner; fontSize: 10; color: uiYellow; maxLines: 3 }
           }
           Row {
             gap: 8
             align: center
-            Text { text: str.keyLabel(pSrc); font: mono; fontSize: 9; bold: true; color: pKeyOk ? green : muted; weight: 1; maxLines: 1 }
-            Text { text: pAgeTxt != null ? pAgeTxt : str.noData; font: mono; fontSize: 8; color: muted; maxLines: 1 }
+            Text { text: str.keyLabel(pSrc); font: mono; fontSize: 9; bold: true; color: pKeyOk ? uiGreen : uiMuted; weight: 1; maxLines: 1 }
+            Text { text: pAgeTxt != null ? pAgeTxt : str.noData; font: mono; fontSize: 8; color: uiMuted; maxLines: 1 }
             Text {
               text: cfgOpen ? str.hide : str.configure
               font: mono
               fontSize: 8
               bold: true
-              color: accent
+              color: uiAccent
               letterSpacing: 0.4
               padding: [9, 4]
               radius: 4 * corners
-              background: alpha(accent, cfgOpen ? 0.16 : 0.06)
+              background: alpha(uiAccent, cfgOpen ? 0.16 : 0.06)
               border: 1
-              borderColor: alpha(accent, 0.45)
+              borderColor: alpha(uiAccent, 0.45)
               maxLines: 1
               onTap: {
                 haptic()
@@ -2877,18 +3186,19 @@ if __name__ == "__main__":
               gap: 6
               padding: [8, 7]
               radius: 6 * corners
-              background: alpha(background, 0.45)
+              background: uiField
               border: 1
-              borderColor: alpha(accent, 0.45)
-              Text { text: str.settingsTitle; font: mono; fontSize: 9; bold: true; color: accent; letterSpacing: 0.6; maxLines: 1 }
-              Text { text: str.nameLabel; font: mono; fontSize: 8; bold: true; color: muted; letterSpacing: 0.5; maxLines: 1 }
+              borderColor: alpha(uiAccent, 0.45)
+              clip: true
+              Text { text: str.settingsTitle; font: mono; fontSize: 9; bold: true; color: uiAccent; letterSpacing: 0.6; maxLines: 1 }
+              Text { text: str.nameLabel; font: mono; fontSize: 8; bold: true; color: uiMuted; letterSpacing: 0.5; maxLines: 1 }
               Input { text: fLabel; placeholder: str.namePlaceholder; onChange: { fLabel = value } }
-              Text { text: str.baseUrlLabel; font: mono; fontSize: 8; bold: true; color: muted; letterSpacing: 0.5; maxLines: 1 }
+              Text { text: str.baseUrlLabel; font: mono; fontSize: 8; bold: true; color: uiMuted; letterSpacing: 0.5; maxLines: 1 }
               Input { text: fUrl; placeholder: "https://api.example.com/v1"; onChange: { fUrl = value } }
-              Text { text: str.baseUrlHelp; fontSize: 9; color: muted; maxLines: 3 }
-              Text { text: str.threadsLabel; font: mono; fontSize: 8; bold: true; color: muted; letterSpacing: 0.5; maxLines: 1 }
+              Text { text: str.baseUrlHelp; fontSize: 9; color: uiMuted; maxLines: 3 }
+              Text { text: str.threadsLabel; font: mono; fontSize: 8; bold: true; color: uiMuted; letterSpacing: 0.5; maxLines: 1 }
               Input { text: fConc; placeholder: "8"; onChange: { fConc = value } }
-              Text { text: str.apiKeyLabel; font: mono; fontSize: 8; bold: true; color: muted; letterSpacing: 0.5; maxLines: 1 }
+              Text { text: str.apiKeyLabel; font: mono; fontSize: 8; bold: true; color: uiMuted; letterSpacing: 0.5; maxLines: 1 }
               Input {
                 text: fKey
                 placeholder: pKeyOk ? str.keySavedPlaceholder : str.keyNewPlaceholder
@@ -2903,9 +3213,9 @@ if __name__ == "__main__":
                   weight: 1.4
                   align: center
                   radius: 6 * corners
-                  background: accent
+                  background: uiAccent
                   border: 1
-                  borderColor: accent
+                  borderColor: uiAccent
                   clip: true
                   onTap: {
                     haptic()
@@ -3001,16 +3311,16 @@ if __name__ == "__main__":
                       }
                     }
                   }
-                  Text { text: str.save; font: mono; fontSize: 9; bold: true; color: background; letterSpacing: 0.4; maxLines: 1; align: center }
+                  Text { text: str.save; font: mono; fontSize: 9; bold: true; color: uiAccentInk; letterSpacing: 0.4; maxLines: 1; align: center }
                 }
                 Box {
                   height: 34
                   weight: 1
                   align: center
                   radius: 6 * corners
-                  background: alpha(surface, 0.55)
+                  background: uiSoft
                   border: 1
-                  borderColor: alpha(border, 0.9)
+                  borderColor: uiSoftLine
                   clip: true
                   onTap: {
                     haptic()
@@ -3020,7 +3330,7 @@ if __name__ == "__main__":
                     fConc = ""
                     fKey = ""
                   }
-                  Text { text: str.cancel; font: mono; fontSize: 9; bold: true; color: foreground; letterSpacing: 0.4; maxLines: 1; align: center }
+                  Text { text: str.cancel; font: mono; fontSize: 9; bold: true; color: uiFg; letterSpacing: 0.4; maxLines: 1; align: center }
                 }
               }
               if pKeyOk {
@@ -3029,9 +3339,9 @@ if __name__ == "__main__":
                   padding: [9, 6]
                   align: center
                   radius: 5 * corners
-                  background: alpha(red, 0.08)
+                  background: alpha(uiRed, 0.08)
                   border: 1
-                  borderColor: alpha(red, 0.35)
+                  borderColor: alpha(uiRed, 0.35)
                   clip: true
                   onTap: {
                     haptic()
@@ -3067,26 +3377,27 @@ if __name__ == "__main__":
                       }
                     }
                   }
-                  Text { text: str.removeKey; font: mono; fontSize: 9; bold: true; color: red; letterSpacing: 0.4; maxLines: 1; align: center }
+                  Text { text: str.removeKey; font: mono; fontSize: 9; bold: true; color: uiRed; letterSpacing: 0.4; maxLines: 1; align: center }
                 }
               }
-              Text { text: str.settingsNote; fontSize: 9; color: muted; maxLines: 3 }
+              Text { text: str.settingsNote; fontSize: 9; color: uiMuted; maxLines: 3 }
             }
           }
           if pRun {
             Column {
               gap: 4
               Row {
-                gap: 8
+                gap: 6
                 align: center
-                Text { text: pPhase == "list" ? str.fetchingList : str.checking; font: mono; fontSize: 9; bold: true; color: yellow; letterSpacing: 0.4; weight: 1; maxLines: 1 }
-                Text { text: pPhase == "list" ? "…" : "${pChecked}/${pTotal} · ${round(pProgress)}%"; font: mono; fontSize: 9; color: yellow; maxLines: 1 }
+                PulseDot { tint: uiYellow; diam: 5 }
+                Text { text: pPhase == "list" ? str.fetchingList : str.checking; font: mono; fontSize: 9; bold: true; color: uiYellow; letterSpacing: 0.4; weight: 1; maxLines: 1 }
+                Text { text: pPhase == "list" ? "…" : "${pChecked}/${pTotal} · ${round(pProgress)}%"; font: mono; fontSize: 9; color: uiYellow; maxLines: 1 }
               }
-              Progress { value: pProgress; color: yellow; track: alpha(yellow, 0.16); height: 5; fill: width }
+              Progress { value: pProgress; color: uiYellow; track: alpha(uiYellow, 0.16); height: 5; fill: width }
             }
           }
           if pMsg != "" && !pRun && pErr == null {
-            Text { text: pMsg; fontSize: 10; color: yellow; maxLines: 2 }
+            Text { text: pMsg; fontSize: 10; color: uiYellow; maxLines: 2 }
           }
           if pErr != null {
             ErrorCard { label: str.checkErrLabel(pName); raw: pErr; desc: pErrDesc; copyText: pErrCopy }
@@ -3098,19 +3409,19 @@ if __name__ == "__main__":
             Row {
               gap: 8
               align: center
-              Text { text: str.errorCount(pErrorCount); font: mono; fontSize: 9; bold: true; color: red; weight: 1; maxLines: 1 }
+              Text { text: str.errorCount(pErrorCount); font: mono; fontSize: 9; bold: true; color: uiRed; weight: 1; maxLines: 1 }
               Text {
                 text: str.copyAll
                 font: mono
                 fontSize: 8
                 bold: true
-                color: red
+                color: uiRed
                 letterSpacing: 0.4
                 padding: [9, 4]
                 radius: 4 * corners
-                background: alpha(red, 0.10)
+                background: alpha(uiRed, 0.10)
                 border: 1
-                borderColor: alpha(red, 0.4)
+                borderColor: alpha(uiRed, 0.4)
                 maxLines: 1
                 onTap: { copy(pErrorReport); haptic() }
               }
@@ -3120,10 +3431,10 @@ if __name__ == "__main__":
 
         Row {
           gap: 6
-          StatTile { labelText: "OK"; valueText: "${pOk}"; subText: str.available; tint: green; weight: 1 }
-          StatTile { labelText: "FAIL"; valueText: "${pBad}"; subText: str.errorsWord; tint: red; weight: 1 }
-          StatTile { labelText: "?"; valueText: "${pNoData}"; subText: str.noDataLower; tint: yellow; weight: 1 }
-          StatTile { labelText: "ALL"; valueText: "${pTotal}"; subText: str.modelsWord; tint: accent; weight: 1 }
+          StatTile { labelText: "OK"; valueText: "${pOk}"; subText: str.available; tint: uiGreen; weight: 1 }
+          StatTile { labelText: "FAIL"; valueText: "${pBad}"; subText: str.errorsWord; tint: uiRed; weight: 1 }
+          StatTile { labelText: "?"; valueText: "${pNoData}"; subText: str.noDataLower; tint: uiYellow; weight: 1 }
+          StatTile { labelText: "ALL"; valueText: "${pTotal}"; subText: str.modelsWord; tint: uiAccent; weight: 1 }
         }
 
         Column {
@@ -3131,53 +3442,55 @@ if __name__ == "__main__":
           gap: 8
           padding: [10, 9]
           radius: 8 * corners
-          background: alpha(surface, 0.55)
+          background: uiCard
           border: 1
-          borderColor: alpha(border, 0.9)
-          Text { text: str.availabilityTitle; font: mono; fontSize: 10; bold: true; color: accent; letterSpacing: 0.7; maxLines: 1 }
+          borderColor: uiCardLine
+          clip: true
+          animate background: tween(300ms, "ease")
+          SectionHead { titleText: str.availabilityTitle; codeText: str.evaSynchroRatio; rightText: pTotal > 0 ? "${evaSyncPct}%" : "—" }
           Row {
             gap: 12
             align: center
-            Donut { okN: pOk; badN: pBad; unkN: pNoData; totalN: pTotal; diam: 116 }
+            Donut { okN: pOk; badN: pBad; unkN: pNoData; totalN: pTotal; diam: 116; live: true }
             Column {
               gap: 6
               weight: 1
               Row {
                 gap: 6
                 align: center
-                Box { width: 7; height: 7; radius: 3.5; background: green }
-                Text { text: str.availableUpper; font: mono; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
-                Text { text: "${pOk}"; font: mono; fontSize: 11; bold: true; color: green; maxLines: 1 }
-                Text { text: pTotal > 0 ? "${round(pOk / pTotal * 100)}%" : "—"; font: mono; fontSize: 9; color: muted; width: 36; align: end; maxLines: 1 }
+                Box { width: 7; height: 7; radius: 3.5; background: uiGreen }
+                Text { text: str.availableUpper; font: mono; fontSize: 9; color: uiMuted; weight: 1; maxLines: 1 }
+                Text { text: "${pOk}"; font: mono; fontSize: 11; bold: true; color: uiGreen; maxLines: 1 }
+                Text { text: pTotal > 0 ? "${round(pOk / pTotal * 100)}%" : "—"; font: mono; fontSize: 9; color: uiMuted; width: 36; align: end; maxLines: 1 }
               }
               Row {
                 gap: 6
                 align: center
-                Box { width: 7; height: 7; radius: 3.5; background: red }
-                Text { text: str.errorsUpper; font: mono; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
-                Text { text: "${pBad}"; font: mono; fontSize: 11; bold: true; color: red; maxLines: 1 }
-                Text { text: pTotal > 0 ? "${round(pBad / pTotal * 100)}%" : "—"; font: mono; fontSize: 9; color: muted; width: 36; align: end; maxLines: 1 }
+                Box { width: 7; height: 7; radius: 3.5; background: uiRed }
+                Text { text: str.errorsUpper; font: mono; fontSize: 9; color: uiMuted; weight: 1; maxLines: 1 }
+                Text { text: "${pBad}"; font: mono; fontSize: 11; bold: true; color: uiRed; maxLines: 1 }
+                Text { text: pTotal > 0 ? "${round(pBad / pTotal * 100)}%" : "—"; font: mono; fontSize: 9; color: uiMuted; width: 36; align: end; maxLines: 1 }
               }
               Row {
                 gap: 6
                 align: center
-                Box { width: 7; height: 7; radius: 3.5; background: yellow }
-                Text { text: str.noDataUpper; font: mono; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
-                Text { text: "${pNoData}"; font: mono; fontSize: 11; bold: true; color: yellow; maxLines: 1 }
-                Text { text: pTotal > 0 ? "${round(pNoData / pTotal * 100)}%" : "—"; font: mono; fontSize: 9; color: muted; width: 36; align: end; maxLines: 1 }
+                Box { width: 7; height: 7; radius: 3.5; background: uiYellow }
+                Text { text: str.noDataUpper; font: mono; fontSize: 9; color: uiMuted; weight: 1; maxLines: 1 }
+                Text { text: "${pNoData}"; font: mono; fontSize: 11; bold: true; color: uiYellow; maxLines: 1 }
+                Text { text: pTotal > 0 ? "${round(pNoData / pTotal * 100)}%" : "—"; font: mono; fontSize: 9; color: uiMuted; width: 36; align: end; maxLines: 1 }
               }
-              Box { height: 1; fill: width; background: alpha(border, 0.6) }
+              Box { height: 1; fill: width; background: alpha(uiBorder, 0.6) }
               Row {
                 gap: 6
                 align: center
-                Text { text: str.totalUpper; font: mono; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
-                Text { text: str.modelsCount(pTotal); font: mono; fontSize: 9; color: foreground; maxLines: 1 }
+                Text { text: str.totalUpper; font: mono; fontSize: 9; color: uiMuted; weight: 1; maxLines: 1 }
+                Text { text: str.modelsCount(pTotal); font: mono; fontSize: 9; color: uiFg; maxLines: 1 }
               }
               Row {
                 gap: 6
                 align: center
-                Text { text: str.checkedUpper; font: mono; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
-                Text { text: "${pChecked}/${pTotal}"; font: mono; fontSize: 9; color: foreground; maxLines: 1 }
+                Text { text: str.checkedUpper; font: mono; fontSize: 9; color: uiMuted; weight: 1; maxLines: 1 }
+                Text { text: "${pChecked}/${pTotal}"; font: mono; fontSize: 9; color: uiFg; maxLines: 1 }
               }
             }
           }
@@ -3188,27 +3501,24 @@ if __name__ == "__main__":
           gap: 8
           padding: [10, 9]
           radius: 8 * corners
-          background: alpha(surface, 0.55)
+          background: uiCard
           border: 1
-          borderColor: alpha(border, 0.9)
-          Row {
-            gap: 8
-            align: center
-            Text { text: str.latencyTitle; font: mono; fontSize: 10; bold: true; color: accent; letterSpacing: 0.7; weight: 1; maxLines: 1 }
-            Text { text: len(pOkMs) > 0 ? "${len(pOkMs)} OK" : "—"; font: mono; fontSize: 9; color: muted; maxLines: 1 }
-          }
+          borderColor: uiCardLine
+          clip: true
+          animate background: tween(300ms, "ease")
+          SectionHead { titleText: str.latencyTitle; codeText: str.evaWaveform; rightText: len(pOkMs) > 0 ? "${len(pOkMs)} OK" : "—" }
           if len(pOkMs) == 0 {
-            Text { text: pOn ? str.latencyEmptyOn : str.latencyEmptyOff; fontSize: 10; color: muted; maxLines: 2 }
+            Text { text: pOn ? str.latencyEmptyOn : str.latencyEmptyOff; fontSize: 10; color: uiMuted; maxLines: 2 }
           } else {
             LatencyHistogram { bucketCounts: pLatBuckets; bucketLabels: latLabels; chartH: 118 }
             Row {
               gap: 8
               align: center
-              Text { text: "${str.minLabel} ${round(pMinMs)} ${str.msShort}"; font: mono; fontSize: 9; color: green; maxLines: 1 }
-              Text { text: "${str.avgLabel} ${round(pAvgMs)} ${str.msShort}"; font: mono; fontSize: 9; color: yellow; weight: 1; align: center; maxLines: 1 }
-              Text { text: "${str.maxLabel} ${round(pMaxMs)} ${str.msShort}"; font: mono; fontSize: 9; color: red; maxLines: 1 }
+              Text { text: "${str.minLabel} ${round(pMinMs)} ${str.msShort}"; font: mono; fontSize: 9; color: uiGreen; maxLines: 1 }
+              Text { text: "${str.avgLabel} ${round(pAvgMs)} ${str.msShort}"; font: mono; fontSize: 9; color: uiYellow; weight: 1; align: center; maxLines: 1 }
+              Text { text: "${str.maxLabel} ${round(pMaxMs)} ${str.msShort}"; font: mono; fontSize: 9; color: uiRed; maxLines: 1 }
             }
-            Text { text: str.latencyNote; fontSize: 9; color: muted; maxLines: 2 }
+            Text { text: str.latencyNote; fontSize: 9; color: uiMuted; maxLines: 2 }
           }
         }
 
@@ -3217,17 +3527,14 @@ if __name__ == "__main__":
           gap: 8
           padding: [10, 9]
           radius: 8 * corners
-          background: alpha(surface, 0.55)
+          background: uiCard
           border: 1
-          borderColor: alpha(border, 0.9)
-          Row {
-            gap: 8
-            align: center
-            Text { text: str.trendTitle; font: mono; fontSize: 10; bold: true; color: accent; letterSpacing: 0.7; weight: 1; maxLines: 1 }
-            Text { text: len(pTrend) > 0 ? str.cycles(len(pTrend)) : str.noHistory; font: mono; fontSize: 9; color: muted; maxLines: 1 }
-          }
-          TrendChart { trendValues: pTrend; tint: accent; chartH: 112 }
-          Text { text: str.trendNote; fontSize: 9; color: muted; maxLines: 2 }
+          borderColor: uiCardLine
+          clip: true
+          animate background: tween(300ms, "ease")
+          SectionHead { titleText: str.trendTitle; codeText: str.evaSynchroRatio; rightText: len(pTrend) > 0 ? str.cycles(len(pTrend)) : str.noHistory }
+          TrendChart { trendValues: pTrend; tint: uiAccent; chartH: 112 }
+          Text { text: str.trendNote; fontSize: 9; color: uiMuted; maxLines: 2 }
         }
 
         Column {
@@ -3235,17 +3542,21 @@ if __name__ == "__main__":
           gap: 8
           padding: [10, 9]
           radius: 8 * corners
-          background: alpha(surface, 0.55)
+          background: uiCard
           border: 1
-          borderColor: alpha(border, 0.9)
+          borderColor: uiCardLine
+          clip: true
+          animate background: tween(300ms, "ease")
           Row {
             gap: 8
             align: center
-            Text { text: str.systemTitle; font: mono; fontSize: 10; bold: true; color: accent; letterSpacing: 0.7; weight: 1; maxLines: 1 }
+            Box { width: 2; height: 11; radius: 1; background: uiAccent }
+            Text { text: str.systemTitle; font: mono; fontSize: 10; bold: true; color: uiAccent; letterSpacing: 0.7; weight: 1; maxLines: 1; animate color: tween(300ms, "ease") }
+            Text { text: str.evaConnectors; font: mono; fontSize: 8; color: alpha(uiMuted, 0.85); letterSpacing: 0.7; maxLines: 1 }
             Row {
-              gap: 5
+              gap: 4
               align: center
-              Box { width: 6; height: 6; radius: 3; background: proxyTint }
+              PulseDot { tint: proxyTint; diam: 5 }
               Text { text: str.proxy + " " + (anyActive ? str.statusRun : str.statusIdle); font: mono; fontSize: 9; bold: true; color: proxyTint; maxLines: 1 }
             }
           }
@@ -3270,11 +3581,13 @@ if __name__ == "__main__":
               let cx1 = x1 + cardW / 2
               let cx2 = x2 + cardW / 2
               let cx3 = x3 + cardW / 2
+              let t = time
+              let scanY = (t * 24) % height
               for i in range(1, 12) {
-                line(width * i / 12, 0, width * i / 12, height, stroke: alpha(border, 0.12), width: 0.5)
+                line(width * i / 12, 0, width * i / 12, height, stroke: evaOn ? alpha(uiGrid, 0.75) : alpha(uiBorder, 0.12), width: 0.5)
               }
               for j in range(1, 5) {
-                line(0, height * j / 5, width, height * j / 5, stroke: alpha(border, 0.12), width: 0.5)
+                line(0, height * j / 5, width, height * j / 5, stroke: evaOn ? alpha(uiGrid, 0.75) : alpha(uiBorder, 0.12), width: 0.5)
               }
 
               // Connector rails from each gateway to the local proxy hub.
@@ -3285,31 +3598,50 @@ if __name__ == "__main__":
               circle((cx2 + mid) / 2, (cardBottom + cy - outerR) / 2, 2.6, fill: stateTint2)
               circle((cx3 + mid) / 2, (cardBottom + cy - outerR) / 2, 2.6, fill: stateTint3)
 
-              // Slot 1 gateway node.
-              rect(x1, top, cardW, cardH, radius: 6, fill: mix(background, stateTint1, 0.10), stroke: alpha(stateTint1, 0.62), width: 1)
-              rect(cx1 - 14, top, 28, 2, radius: 1, fill: alpha(stateTint1, 0.9))
+              // Animated pulses along the gateway connectors.
+              let pp1 = (t * 0.5) % 1
+              let pp2 = (t * 0.5 + 0.33) % 1
+              let pp3 = (t * 0.5 + 0.66) % 1
+              let pyEnd = cy - outerR
+              let ex1 = cx1 + (mid - cx1) * pp1
+              let ey1 = cardBottom + (pyEnd - cardBottom) * pp1
+              let ex2 = cx2 + (mid - cx2) * pp2
+              let ey2 = cardBottom + (pyEnd - cardBottom) * pp2
+              let ex3 = cx3 + (mid - cx3) * pp3
+              let ey3 = cardBottom + (pyEnd - cardBottom) * pp3
+              circle(ex1, ey1, 2.6, fill: alpha(stateTint1, 0.95))
+              circle(ex2, ey2, 2.6, fill: alpha(stateTint2, 0.95))
+              circle(ex3, ey3, 2.6, fill: alpha(stateTint3, 0.95))
+              circle(ex1, ey1, 2.6 + pp1 * 4.5, stroke: alpha(stateTint1, 0.5 * (1 - pp1)), width: 1)
+              circle(ex2, ey2, 2.6 + pp2 * 4.5, stroke: alpha(stateTint2, 0.5 * (1 - pp2)), width: 1)
+              circle(ex3, ey3, 2.6 + pp3 * 4.5, stroke: alpha(stateTint3, 0.5 * (1 - pp3)), width: 1)
+
+              // Slot gateway nodes.
+              let pulse1 = 0.5 + 0.5 * sin(t * 2.2)
+              let pulse2 = 0.5 + 0.5 * sin(t * 2.2 + 1.1)
+              let pulse3 = 0.5 + 0.5 * sin(t * 2.2 + 2.2)
+              rect(x1, top, cardW, cardH, radius: 6, fill: mix(uiBg, stateTint1, evaOn ? 0.14 : 0.10), stroke: alpha(stateTint1, 0.5 + 0.25 * pulse1), width: 1)
+              rect(cx1 - 14, top, 28, 2, radius: 1, fill: alpha(stateTint1, 0.75 + 0.25 * pulse1))
               text(tab1, cx1, top + 18, size: 8, color: stateTint1, font: mono, bold: true, align: center, letterSpacing: 0.3)
-              text(str.gateway, cx1, top + 30, size: 7, color: muted, font: mono, align: center, letterSpacing: 0.4)
+              text(str.gateway, cx1, top + 30, size: 7, color: uiMuted, font: mono, align: center, letterSpacing: 0.4)
               text(on1 ? "${ok1}/${total1}" : "—", cx1, top + 48, size: 13, color: stateTint1, font: mono, bold: true, align: center)
               text(short1, cx1, top + 62, size: 7, color: stateTint1, font: mono, bold: true, align: center, letterSpacing: 0.4)
 
-              // Slot 2 gateway node.
-              rect(x2, top, cardW, cardH, radius: 6, fill: mix(background, stateTint2, 0.10), stroke: alpha(stateTint2, 0.62), width: 1)
-              rect(cx2 - 14, top, 28, 2, radius: 1, fill: alpha(stateTint2, 0.9))
+              rect(x2, top, cardW, cardH, radius: 6, fill: mix(uiBg, stateTint2, evaOn ? 0.14 : 0.10), stroke: alpha(stateTint2, 0.5 + 0.25 * pulse2), width: 1)
+              rect(cx2 - 14, top, 28, 2, radius: 1, fill: alpha(stateTint2, 0.75 + 0.25 * pulse2))
               text(tab2, cx2, top + 18, size: 8, color: stateTint2, font: mono, bold: true, align: center, letterSpacing: 0.3)
-              text(str.gateway, cx2, top + 30, size: 7, color: muted, font: mono, align: center, letterSpacing: 0.4)
+              text(str.gateway, cx2, top + 30, size: 7, color: uiMuted, font: mono, align: center, letterSpacing: 0.4)
               text(on2 ? "${ok2}/${total2}" : "—", cx2, top + 48, size: 13, color: stateTint2, font: mono, bold: true, align: center)
               text(short2, cx2, top + 62, size: 7, color: stateTint2, font: mono, bold: true, align: center, letterSpacing: 0.4)
 
-              // Slot 3 gateway node.
-              rect(x3, top, cardW, cardH, radius: 6, fill: mix(background, stateTint3, 0.10), stroke: alpha(stateTint3, 0.62), width: 1)
-              rect(cx3 - 14, top, 28, 2, radius: 1, fill: alpha(stateTint3, 0.9))
+              rect(x3, top, cardW, cardH, radius: 6, fill: mix(uiBg, stateTint3, evaOn ? 0.14 : 0.10), stroke: alpha(stateTint3, 0.5 + 0.25 * pulse3), width: 1)
+              rect(cx3 - 14, top, 28, 2, radius: 1, fill: alpha(stateTint3, 0.75 + 0.25 * pulse3))
               text(tab3, cx3, top + 18, size: 8, color: stateTint3, font: mono, bold: true, align: center, letterSpacing: 0.3)
-              text(str.gateway, cx3, top + 30, size: 7, color: muted, font: mono, align: center, letterSpacing: 0.4)
+              text(str.gateway, cx3, top + 30, size: 7, color: uiMuted, font: mono, align: center, letterSpacing: 0.4)
               text(on3 ? "${ok3}/${total3}" : "—", cx3, top + 48, size: 13, color: stateTint3, font: mono, bold: true, align: center)
               text(short3, cx3, top + 62, size: 7, color: stateTint3, font: mono, bold: true, align: center, letterSpacing: 0.4)
 
-              // Proxy hub and HUD ticks.
+              // Proxy hub radar sweep and HUD ticks.
               for i in range(12) {
                 let a = rad(i * 30)
                 let major = i % 3 == 0
@@ -3317,33 +3649,35 @@ if __name__ == "__main__":
                 let r2 = 37
                 line(mid + sin(a) * r1, cy - cos(a) * r1, mid + sin(a) * r2, cy - cos(a) * r2, stroke: alpha(proxyTint, major ? 0.75 : 0.35), width: 0.6)
               }
-              circle(mid, cy, outerR, stroke: alpha(proxyTint, 0.35), width: 1)
-              circle(mid, cy, hubR, fill: mix(background, proxyTint, 0.14), stroke: proxyTint, width: 1.8)
+              let sweepA = (t * 72) % 360
+              let sa = rad(sweepA)
+              arc(mid, cy, outerR - 2, sweepA - 48, 48, stroke: alpha(proxyTint, 0.20), width: 3)
+              line(mid, cy, mid + sin(sa) * outerR, cy - cos(sa) * outerR, stroke: alpha(proxyTint, 0.78), width: 1.5)
+              let breathe = 0.5 + 0.5 * sin(t * 2.4)
+              circle(mid, cy, outerR, stroke: alpha(proxyTint, 0.32 + 0.18 * breathe), width: 1)
+              circle(mid, cy, outerR + 4 + breathe * 4, stroke: alpha(proxyTint, 0.30 * (1 - breathe)), width: 1)
+              circle(mid, cy, hubR, fill: mix(uiBg, proxyTint, evaOn ? 0.18 : 0.14), stroke: proxyTint, width: 1.8)
               text(str.proxy, mid, cy - 6, size: 8, color: proxyTint, font: mono, bold: true, align: center, letterSpacing: 0.5)
               text(anyActive ? str.statusRun : str.statusIdle, mid, cy + 6, size: 8, color: proxyTint, font: mono, bold: true, align: center)
-              text(str.linuxPort, mid, cy + 40, size: 7, color: muted, font: mono, align: center, letterSpacing: 0.3)
+              text(str.linuxPort, mid, cy + 40, size: 7, color: uiMuted, font: mono, align: center, letterSpacing: 0.3)
               text(str.tlsPinned, mid, cy + 50, size: 7, color: alpha(proxyTint, 0.85), font: mono, align: center, letterSpacing: 0.3)
+              line(0, scanY, width, scanY, stroke: uiScan, width: 1)
             }
           }
           Row {
             gap: 12
             align: center
-            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: green } Text { text: str.legendNominal; font: mono; fontSize: 8; color: muted; maxLines: 1 } }
-            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: yellow } Text { text: str.legendPartial; font: mono; fontSize: 8; color: muted; maxLines: 1 } }
-            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: red } Text { text: str.legendError; font: mono; fontSize: 8; color: muted; maxLines: 1 } }
-            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: muted } Text { text: str.legendOff; font: mono; fontSize: 8; color: muted; maxLines: 1 } }
+            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: uiGreen } Text { text: str.legendNominal; font: mono; fontSize: 8; color: uiMuted; maxLines: 1 } }
+            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: uiYellow } Text { text: str.legendPartial; font: mono; fontSize: 8; color: uiMuted; maxLines: 1 } }
+            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: uiRed } Text { text: str.legendError; font: mono; fontSize: 8; color: uiMuted; maxLines: 1 } }
+            Row { gap: 4; align: center; Box { width: 6; height: 6; radius: 3; background: uiMuted } Text { text: str.legendOff; font: mono; fontSize: 8; color: uiMuted; maxLines: 1 } }
           }
         }
 
         Column {
           fill: width
           gap: 8
-          Row {
-            gap: 8
-            align: center
-            Text { text: str.modelTableTitle; font: mono; fontSize: 10; bold: true; color: accent; letterSpacing: 0.7; weight: 1; maxLines: 1 }
-            Text { text: "${len(pRowsShown)} / ${pTotal}"; font: mono; fontSize: 9; color: muted; maxLines: 1 }
-          }
+          SectionHead { titleText: str.modelTableTitle; codeText: str.evaHexField; rightText: "${len(pRowsShown)} / ${pTotal}" }
           Flow {
             gap: 5
             Text {
@@ -3351,13 +3685,14 @@ if __name__ == "__main__":
               font: mono
               fontSize: 9
               bold: true
-              color: modelFilter == "all" ? accent : muted
+              color: modelFilter == "all" ? uiAccent : uiMuted
               padding: [9, 6]
               radius: 5 * corners
-              background: modelFilter == "all" ? alpha(accent, 0.16) : alpha(surface, 0.5)
+              background: modelFilter == "all" ? alpha(uiAccent, 0.16) : uiSoft
               border: 1
-              borderColor: modelFilter == "all" ? accent : alpha(border, 0.85)
+              borderColor: modelFilter == "all" ? uiAccent : uiSoftLine
               maxLines: 1
+              animate color: tween(200ms, "ease")
               onTap: { haptic(); modelFilter = "all" }
             }
             Text {
@@ -3365,13 +3700,14 @@ if __name__ == "__main__":
               font: mono
               fontSize: 9
               bold: true
-              color: modelFilter == "ok" ? green : muted
+              color: modelFilter == "ok" ? uiGreen : uiMuted
               padding: [9, 6]
               radius: 5 * corners
-              background: modelFilter == "ok" ? alpha(green, 0.16) : alpha(surface, 0.5)
+              background: modelFilter == "ok" ? alpha(uiGreen, 0.16) : uiSoft
               border: 1
-              borderColor: modelFilter == "ok" ? green : alpha(border, 0.85)
+              borderColor: modelFilter == "ok" ? uiGreen : uiSoftLine
               maxLines: 1
+              animate color: tween(200ms, "ease")
               onTap: { haptic(); modelFilter = "ok" }
             }
             Text {
@@ -3379,13 +3715,14 @@ if __name__ == "__main__":
               font: mono
               fontSize: 9
               bold: true
-              color: modelFilter == "problem" ? red : muted
+              color: modelFilter == "problem" ? uiRed : uiMuted
               padding: [9, 6]
               radius: 5 * corners
-              background: modelFilter == "problem" ? alpha(red, 0.16) : alpha(surface, 0.5)
+              background: modelFilter == "problem" ? alpha(uiRed, 0.16) : uiSoft
               border: 1
-              borderColor: modelFilter == "problem" ? red : alpha(border, 0.85)
+              borderColor: modelFilter == "problem" ? uiRed : uiSoftLine
               maxLines: 1
+              animate color: tween(200ms, "ease")
               onTap: { haptic(); modelFilter = "problem" }
             }
             Text {
@@ -3393,31 +3730,33 @@ if __name__ == "__main__":
               font: mono
               fontSize: 9
               bold: true
-              color: modelFilter == "untested" ? yellow : muted
+              color: modelFilter == "untested" ? uiYellow : uiMuted
               padding: [9, 6]
               radius: 5 * corners
-              background: modelFilter == "untested" ? alpha(yellow, 0.16) : alpha(surface, 0.5)
+              background: modelFilter == "untested" ? alpha(uiYellow, 0.16) : uiSoft
               border: 1
-              borderColor: modelFilter == "untested" ? yellow : alpha(border, 0.85)
+              borderColor: modelFilter == "untested" ? uiYellow : uiSoftLine
               maxLines: 1
+              animate color: tween(200ms, "ease")
               onTap: { haptic(); modelFilter = "untested" }
             }
           }
-          Text { text: str.tableNote; fontSize: 9; color: muted; maxLines: 2 }
+          Text { text: str.tableNote; fontSize: 9; color: uiMuted; maxLines: 2 }
           if pTotal == 0 {
             Column {
               fill: width
               gap: 6
               padding: [14, 12]
               radius: 8 * corners
-              background: alpha(surface, 0.45)
+              background: uiSoft
               border: 1
-              borderColor: alpha(border, 0.8)
-              Text { text: str.emptyList; font: mono; fontSize: 11; bold: true; color: muted; letterSpacing: 0.6; maxLines: 1 }
-              Text { text: pOn ? str.emptyListAction(pName) : str.emptySlotAction; fontSize: 11; color: muted; maxLines: 3 }
+              borderColor: uiSoftLine
+              clip: true
+              Text { text: str.emptyList; font: mono; fontSize: 11; bold: true; color: uiMuted; letterSpacing: 0.6; maxLines: 1 }
+              Text { text: pOn ? str.emptyListAction(pName) : str.emptySlotAction; fontSize: 11; color: uiMuted; maxLines: 3 }
             }
           } else if len(pRowsShown) == 0 {
-            Text { text: str.filterEmpty; fontSize: 10; color: muted; maxLines: 1 }
+            Text { text: str.filterEmpty; fontSize: 10; color: uiMuted; maxLines: 1 }
           } else {
             Column {
               fill: width
