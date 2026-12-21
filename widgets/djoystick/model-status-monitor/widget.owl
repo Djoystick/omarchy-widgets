@@ -51,10 +51,10 @@ widget "model availability" {
       notConfiguredLine: "Base URL not set · configure this slot"
       check: "CHECK"
       list: "LIST"
-      listAll: "LIST ALL"
+      listAll: "ALL LISTS"
       stop: "STOP"
       stopAll: "STOP ALL"
-      all: "ALL"
+      all: "CHECK ALL"
       stopNamed: name => "STOP ${name}"
       checkNamed: name => "CHECK ${name}"
       stopping: "STOPPING…"
@@ -216,10 +216,10 @@ widget "model availability" {
       notConfiguredLine: "Base URL не задан · настройте слот"
       check: "ПРОВЕРИТЬ"
       list: "СПИСОК"
-      listAll: "СПИСКИ ВСЕ"
+      listAll: "ВСЕ СПИСКИ"
       stop: "ОСТАНОВИТЬ"
-      stopAll: "СТОП ВСЁ"
-      all: "ВСЁ"
+      stopAll: "ОСТАНОВИТЬ ВСЁ"
+      all: "ПРОВЕРИТЬ ВСЁ"
       stopNamed: name => "ОСТАНОВИТЬ ${name}"
       checkNamed: name => "ПРОВЕРИТЬ ${name}"
       stopping: "ОСТАНОВКА…"
@@ -1649,17 +1649,19 @@ if __name__ == "__main__":
 
   // When a one-shot helper offers its single-use loopback socket, post the
   // requested check to it with the secret key only in the Authorization header.
-  on offer1 {
+  // `first` matters: the offer file does not exist yet when the widget starts,
+  // so the offer's first value arrives as a change from Null.
+  on offer1 first {
     if value != null && req1 == null && value.pin != null && value.token != null && job1 != 0 && value.ticket != null && value.ticket == job1 {
       req1 = post("https://127.0.0.1:18766/g/${enc(value.token)}", {ticket: job1, provider: "p1", baseUrl: postBase1, label: postName1, concurrency: threads1, listOnly: mode1 == 1}, {Authorization: "Bearer ${key1}"}, pin: value.pin)
     }
   }
-  on offer2 {
+  on offer2 first {
     if value != null && req2 == null && value.pin != null && value.token != null && job2 != 0 && value.ticket != null && value.ticket == job2 {
       req2 = post("https://127.0.0.1:18767/g/${enc(value.token)}", {ticket: job2, provider: "p2", baseUrl: postBase2, label: postName2, concurrency: threads2, listOnly: mode2 == 1}, {Authorization: "Bearer ${key2}"}, pin: value.pin)
     }
   }
-  on offer3 {
+  on offer3 first {
     if value != null && req3 == null && value.pin != null && value.token != null && job3 != 0 && value.ticket != null && value.ticket == job3 {
       req3 = post("https://127.0.0.1:18768/g/${enc(value.token)}", {ticket: job3, provider: "p3", baseUrl: postBase3, label: postName3, concurrency: threads3, listOnly: mode3 == 1}, {Authorization: "Bearer ${key3}"}, pin: value.pin)
     }
@@ -2466,17 +2468,17 @@ if __name__ == "__main__":
 
   component ActionRows(rowH, fontMain, withLabel = false) {
     Column {
-      gap: 4
+      gap: 5
       Row {
         gap: 5
         Box {
           height: rowH
-          weight: 1.6
+          weight: 1
           align: center
           radius: 6 * corners
-          background: pBusy ? alpha(surface, 0.65) : !pOn ? alpha(surface, 0.45) : pRun ? alpha(red, 0.14) : accent
+          background: pBusy ? alpha(surface, 0.4) : !pOn ? alpha(surface, 0.3) : pRun ? alpha(red, 0.1) : alpha(accent, 0.14)
           border: 1
-          borderColor: pBusy ? alpha(border, 0.8) : !pOn ? alpha(border, 0.75) : pRun ? alpha(red, 0.65) : accent
+          borderColor: pBusy ? alpha(border, 0.55) : !pOn ? alpha(border, 0.5) : pRun ? alpha(red, 0.55) : alpha(accent, 0.7)
           clip: true
           onTap: {
             haptic()
@@ -2522,8 +2524,8 @@ if __name__ == "__main__":
             font: mono
             fontSize: fontMain
             bold: true
-            letterSpacing: 0.3
-            color: pBusy || !pOn ? muted : pRun ? red : background
+            letterSpacing: 0.2
+            color: pBusy || !pOn ? alpha(muted, 0.7) : pRun ? red : accent
             maxLines: 1
             align: center
           }
@@ -2533,9 +2535,9 @@ if __name__ == "__main__":
           weight: 1
           align: center
           radius: 6 * corners
-          background: anyRun ? alpha(red, 0.10) : alpha(surface, 0.55)
+          background: anyRun ? alpha(red, 0.10) : alpha(surface, 0.4)
           border: 1
-          borderColor: anyRun ? alpha(red, 0.55) : alpha(border, 0.9)
+          borderColor: anyRun ? alpha(red, 0.55) : alpha(border, 0.65)
           clip: true
           onTap: {
             haptic()
@@ -2587,8 +2589,8 @@ if __name__ == "__main__":
             font: mono
             fontSize: fontMain
             bold: true
-            letterSpacing: 0.3
-            color: !anyRun && !anyOn ? alpha(foreground, 0.42) : anyBusy ? alpha(muted, 0.5) : anyRun ? red : foreground
+            letterSpacing: 0.2
+            color: !anyRun && !anyOn ? alpha(muted, 0.6) : anyBusy ? alpha(muted, 0.6) : anyRun ? red : foreground
             maxLines: 1
             align: center
           }
@@ -2601,9 +2603,9 @@ if __name__ == "__main__":
           weight: 1
           align: center
           radius: 6 * corners
-          background: alpha(surface, 0.55)
+          background: alpha(surface, 0.3)
           border: 1
-          borderColor: alpha(border, 0.9)
+          borderColor: alpha(border, 0.6)
           clip: true
           onTap: {
             haptic()
@@ -2629,16 +2631,16 @@ if __name__ == "__main__":
               }
             }
           }
-          Text { text: str.list; font: mono; fontSize: fontMain - 1; bold: true; letterSpacing: 0.3; color: !pOn || pRun || pBusy ? alpha(foreground, 0.42) : foreground; maxLines: 1; align: center }
+          Text { text: str.list; font: mono; fontSize: fontMain; bold: true; letterSpacing: 0.2; color: !pOn || pRun || pBusy ? alpha(muted, 0.6) : foreground; maxLines: 1; align: center }
         }
         Box {
           height: rowH
           weight: 1
           align: center
           radius: 6 * corners
-          background: alpha(surface, 0.55)
+          background: alpha(surface, 0.3)
           border: 1
-          borderColor: alpha(border, 0.9)
+          borderColor: alpha(border, 0.6)
           clip: true
           onTap: {
             haptic()
@@ -2666,7 +2668,7 @@ if __name__ == "__main__":
               }
             }
           }
-          Text { text: str.listAll; font: mono; fontSize: fontMain - 1; bold: true; letterSpacing: 0.3; color: anyListable ? foreground : alpha(foreground, 0.42); maxLines: 1; align: center }
+          Text { text: str.listAll; font: mono; fontSize: fontMain; bold: true; letterSpacing: 0.2; color: anyListable ? foreground : alpha(muted, 0.6); maxLines: 1; align: center }
         }
       }
     }
