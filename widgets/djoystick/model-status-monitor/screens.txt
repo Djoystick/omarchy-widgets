@@ -1,3 +1,5 @@
-# Tile, then the full-screen model status view.
+# Tile, then the full-screen view in Standard, EVA Light and EVA Night.
 wait = 0
-screen = true; page = 0
+screen = true; page = 0; evaTheme = 0
+screen = true; page = 0; evaTheme = 1
+screen = true; page = 0; evaTheme = 2
