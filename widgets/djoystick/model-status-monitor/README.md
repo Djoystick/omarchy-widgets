@@ -1,62 +1,85 @@
 # Model Status
 
-Monitor availability, time to first token (TTFT) and ping of models on up to
-three OpenAI-compatible API providers directly from a home-screen tile and its
-full-screen view.
+Monitor availability, time to first text (TTFT) and response-header latency for
+models from up to three OpenAI-compatible API providers on a home-screen tile
+and its full-screen view.
 
 ## Setup
 
-Open the widget and tap **SET UP** (or tap the **gear** on the full-screen
-view) for a slot. Each of the three slots has its own:
+Open the full-screen view with **DETAILS**. Select a slot and open **SETTINGS**
+to configure it. Each slot has its own:
 
-- **Label** — shown on the tab and in the status card;
+- **Display name** — shown on the slot tab and status card;
 - **Base URL** — for example `https://api.example.com/v1`; a bare host gets
   `/v1` appended automatically;
-- **API key** — optional, stored only as a secret widget state on the phone;
-- **Threads** — how many models are probed at once (1–16).
+- **API key** — optional, stored as secret widget state and bound to the exact
+  HTTPS Base URL it was entered for;
+- **Parallel requests** — how many models are probed at once (1–16).
 
 A slot is enabled as soon as it has a Base URL. Providers that need no key can
-leave the key field empty.
+leave the key field empty. Changing a Base URL invalidates its saved key until
+a new key is entered or the old key is removed.
+
+**LIST** loads the provider's model catalog. **CHECK** runs a confirmed full
+check of the current chat candidates. **CHECK SELECTED** checks only chosen
+models; **CHECK ALL** runs all ready slots. Requests stop when a provider
+returns an authentication, quota or rate-limit error.
 
 ## What it shows
 
-- **Availability** — successful probes out of all listed models, with a donut
-  gauge and trend across the last 48 runs.
-- **TTFT** — measured from sending a streamed chat completion until the first
-  non-empty SSE `data:` chunk (or the full JSON reply when the provider
-  rejects streaming). SSE keepalive comments do not count.
+- **Availability** — answered, failed, inconclusive and unchecked models. The
+  home tile uses a static current-state bar and counters, so it does not show a
+  placeholder trend animation while no live results exist.
+- **TTFT** — time from sending a streamed chat completion to the first
+  non-empty text in an SSE `data:` event. SSE keepalive comments do not count.
+  A non-streaming fallback records full-reply time separately.
 - **Ping** — time until the provider returns response headers.
-- **Per-model list** — status, TTFT and ping next to each model, with filters
-  for OK, problems and untested models, plus one-tap copy of the summary.
-
-The latency card, the tile footer and the model list all use TTFT; the model
-list shows ping beside it.
+- **Per-model list** — status, reason, HTTP code, TTFT, header latency and
+  timestamps, with filters, search and one-tap copy.
+- **Charts** — a TTFT bucket chart and the share of answered models after each
+  completed full check, retaining the last 48 full checks.
+- **Freshness** — catalog age, last full-check time, and a warning when results
+  are partial or older than one hour.
 
 ## Requirements and privacy
 
-The widget declares `python` and `openssl` in `requires`. Each CHECK or LIST
-action runs a short-lived local helper that listens only on `127.0.0.1` on
-port 18766, 18767 or 18768 and uses a loopback certificate generated in
-`~/.cache/omalauncher-model-status`. The helper publishes its SHA-256
-certificate pin, accepts one pinned HTTPS request from the widget carrying
-the provider configuration, closes the listener before contacting the
-provider, writes results to `~/.cache/omalauncher-model-status-p1.json` …
-`p3.json`, and exits. Nothing stays running or listening between checks; STOP
-terminates the helper and removes its temporary files.
+The widget declares `python`, `openssl` and `ca-certificates` in `requires`.
+Each LIST or CHECK action starts a short-lived local helper. It listens only on
+`127.0.0.1` at port 18766, 18767 or 18768, creates a loopback certificate
+under the widget's cache directory, and accepts exactly one HTTPS handshake
+whose certificate pin is supplied to the widget. The listener is shut down
+before the helper contacts the configured provider. State and progress are
+written under a per-widget cache directory in
+`~/.cache/omalauncher-model-status/v2`; no helper process or listener remains
+between checks.
 
-API keys stay in secret widget states and are sent only in the handshake to
-the local helper, which forwards them as `Authorization` headers to the
-provider you configured. No provider URL, key or credential is hardcoded in
-the widget, and the helper does not write keys to disk or logs.
+API keys stay in secret widget states. They are sent only in the pinned local
+handshake, then used by the helper as an `Authorization` header for the
+configured provider. The helper does not put keys, credentials or upstream
+response bodies in result files or logs. A provider URL and key are never
+hardcoded in the widget.
 
 ## Themes
 
-Tap the theme button on the tile header or the full-screen header to cycle
-through the launcher's Standard theme, **Paper** (warm and light) and **Amber**
-(amber on black). Animation runs only in the open full-screen view; the home
-tile stays static.
+Tap the theme button on the tile or full-screen header to cycle through the
+launcher's Standard theme, **Paper** (warm and light) and **Amber** (amber on
+black). The full-screen view animates only while a check is active; the home
+tile remains static when idle.
 
 ## Changelog
+
+### 1.2
+
+- Replaced the idle home-tile graph animation with current availability
+  counters and a state bar, so the compact tile reflects real probe results.
+- Bound saved API keys to their HTTPS Base URL and a configuration revision;
+  changing the URL invalidates the old key.
+- Added catalog loading, full and selected checks, confirmation before chat
+  requests, progress, STOP/timeout recovery and per-model diagnostics.
+- Added TTFT and header-latency measurements, error reason codes, freshness
+  warnings and a 48-run full-check history chart.
+- Added Standard, Paper and Amber themes, English/Russian localization, and
+  `ca-certificates` to the declared packages.
 
 ### 1.1.1
 
