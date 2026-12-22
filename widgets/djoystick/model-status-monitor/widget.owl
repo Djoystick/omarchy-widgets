@@ -8,7 +8,7 @@ widget "model availability" {
   }
   size: 6x5
   background: evaTheme == 1 ? #f2ece0 : evaTheme == 2 ? #060405 : transparent
-  fps: anyActive ? (modes.saver ? 4 : 12) : 0
+  fps: modes.saver ? 6 : 24
   requires { pacman: ["python", "openssl", "ca-certificates"] }
 
   strings {
@@ -1412,10 +1412,8 @@ if __name__ == "__main__":
         text("${count}", x, y - 8, size: 9, color: count > 0 ? col : uiMuted, font: mono, bold: count > 0, align: center)
         text(labels[i], x, bottom + 11, size: 8, color: uiMuted, font: mono, align: center)
       }
-      if p.active {
-        let scanX = l + (time * 32) % plotW
-        line(scanX, top, scanX, bottom, stroke: alpha(uiAccent, 0.38), width: 1)
-      }
+      let scanX = l + (time * 32) % plotW
+      line(scanX, top, scanX, bottom, stroke: alpha(uiAccent, p.active ? 0.38 : 0.16), width: 1)
     }
   }
 
@@ -1431,6 +1429,7 @@ if __name__ == "__main__":
         let top = compact ? 5 : 12
         let bottom = height - (compact ? 5 : 12)
         let n = len(pTrend)
+        let t = time
         for g in range(3) {
           let y = top + (bottom - top) * g / 2
           line(l, y, r, y, stroke: alpha(uiLine, g == 2 ? 0.75 : 0.32), width: 0.6)
@@ -1442,9 +1441,14 @@ if __name__ == "__main__":
           if !compact { path(pts, stroke: alpha(uiAccent, 0.25), width: 5, cap: round) }
           path(pts, stroke: uiAccent, width: compact ? 1.3 : 2, cap: round)
         }
+        let scanX = l + ((t * (compact ? 18 : 28)) % max(1, r - l))
+        line(scanX, top, scanX, bottom, stroke: alpha(uiAccent, compact ? 0.12 : 0.22), width: 1)
         let last = pts[n - 1]
+        let pulse = 0.5 + 0.5 * sin(t * 3)
+        let ping = (t * 0.8) % 1
+        circle(last[0], last[1], compact ? 3 + pulse : 6 + pulse * 1.8, stroke: alpha(uiAccent, compact ? 0.25 + pulse * 0.15 : 0.35 + pulse * 0.25), width: 1)
         if !compact {
-          circle(last[0], last[1], 6, stroke: alpha(uiAccent, 0.48), width: 1)
+          circle(last[0], last[1], 6.5 + ping * 16, stroke: alpha(uiAccent, 0.45 * (1 - ping)), width: 1)
           let labelY = last[1] < top + 18 ? last[1] + 13 : last[1] - 11
           rect(last[0] - 36, labelY - 7, 34, 14, radius: 3 * corners, fill: uiCard, stroke: alpha(uiAccent, 0.4), width: 0.7)
           text("${round(pTrend[n - 1])}%", last[0] - 6, labelY, size: 9, color: uiAccent, font: mono, bold: true, align: end)
@@ -1903,7 +1907,8 @@ if __name__ == "__main__":
             circle(px, py, 2.4, fill: s.tint)
             circle(px, py, 3 + t * 4, stroke: alpha(s.tint, 0.6 * (1 - t)), width: 0.8)
           } else {
-            circle((x + mid) / 2, (54 + junctionY) / 2, 1.8, fill: alpha(s.tint, 0.7))
+            let pulse = 0.5 + 0.5 * sin(time * 1.5 + s.i)
+            circle((x + mid) / 2, (54 + junctionY) / 2, 1.8, fill: alpha(s.tint, 0.35 + 0.35 * pulse))
           }
         }
         for i in range(12) {
@@ -1911,14 +1916,12 @@ if __name__ == "__main__":
           line(mid + sin(a) * (r + 2), cy - cos(a) * (r + 2), mid + sin(a) * (r + 8), cy - cos(a) * (r + 8), stroke: alpha(hubTint, i % 3 == 0 ? 0.82 : 0.44), width: 0.8)
         }
         circle(mid, cy, r, stroke: alpha(hubTint, 0.55), width: 1)
-        if anyActive {
-          let sweep = (time * 72) % 360
-          let a = rad(sweep)
-          arc(mid, cy, r - 2, sweep - 48, 48, stroke: alpha(hubTint, 0.5), width: 3, cap: round)
-          line(mid, cy, mid + sin(a) * r, cy - cos(a) * r, stroke: hubTint, width: 1)
-          let scanY = (time * 30) % height
-          line(0, scanY, width, scanY, stroke: alpha(hubTint, 0.14), width: 1)
-        }
+        let sweep = (time * 72) % 360
+        let a = rad(sweep)
+        arc(mid, cy, r - 2, sweep - 48, 48, stroke: alpha(hubTint, anyActive ? 0.5 : 0.22), width: anyActive ? 3 : 1.4, cap: round)
+        line(mid, cy, mid + sin(a) * r, cy - cos(a) * r, stroke: alpha(hubTint, anyActive ? 1 : 0.4), width: anyActive ? 1 : 0.6)
+        let scanY = (time * 30) % height
+        line(0, scanY, width, scanY, stroke: alpha(hubTint, anyActive ? 0.14 : 0.07), width: 1)
         circle(mid, cy, 23, fill: mix(uiCard, hubTint, 0.12), stroke: hubTint, width: 1.3)
         text(str.hub, mid, cy - 6, size: 8, color: hubTint, font: mono, bold: true, align: center)
         text(anyActive ? str.hubActive : str.hubIdle, mid, cy + 6, size: 7, color: uiMuted, font: mono, align: center)
@@ -1962,7 +1965,7 @@ if __name__ == "__main__":
         Row {
           gap: 9
           align: center
-          Donut { diam: 90; live: p.active }
+          Donut { diam: 90; live: p.size > 0 }
           if p.size == 0 {
             Text { text: setupHint == "" ? str.noData : setupHint; weight: 1; fontSize: 10; color: uiMuted; maxLines: 3 }
           } else {
@@ -2058,7 +2061,7 @@ if __name__ == "__main__":
       gap: 6
       align: center
       Box { weight: 1; Availability {} }
-      Donut { diam: 54 }
+      Donut { diam: 54; live: p.size > 0 }
     }
     Row {
       gap: 5
