@@ -1,0 +1,4 @@
+# The store's screens of this face, one per line: the states set before each is drawn (scripts/store-previews.sh).
+wait = 0; projects = [{"name":"Notes","cmd":"cd ~/notes && git status","hint":"git status"},{"name":"Web App","cmd":"cd ~/web && npm run dev","hint":"npm run dev"},{"name":"API Server","cmd":"cd ~/api && cargo run","hint":"cargo run"},{"name":"Build","cmd":"cd ~/web && npm run build","hint":"npm run build"},{"name":"Deploy","cmd":"cd ~/web && ./deploy.sh","hint":"./deploy.sh"},{"name":"Docs","cmd":"cd ~/docs && mdbook serve","hint":"mdbook serve"},{"name":"Lab","cmd":"cd ~/lab && python3 -m http.server","hint":"http.server"},{"name":"Archive","cmd":"cd ~/archive && ls -la","hint":"ls -la"}]
+screen = true
+editIndex = 0; fName = "Notes"; fCmd = "cd ~/notes && git status"; fHint = "git status"
