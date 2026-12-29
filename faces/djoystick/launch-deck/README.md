@@ -31,7 +31,7 @@ bash -lc '<command>'
 
 The command is passed as one quoted argument, so shell syntax such as `cd ~/project && ./run.sh` works as written. Commands run on the phone as your Linux user; only save commands you trust.
 
-The **Buy me a coffee** plaque at the bottom is optional: tapping its TRON or Ethereum circle copies the matching wallet address to the clipboard, without opening a payment screen.
+The **Buy me a coffee** plaque stays pinned at the bottom of Settings so it stays out of the main project view and remains visible while the list scrolls. It is optional: tapping its TRON or Ethereum circle copies the matching wallet address to the clipboard, without opening a payment screen.
 
 ## Settings
 
