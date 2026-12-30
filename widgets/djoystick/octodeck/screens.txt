@@ -1,0 +1,28 @@
+# Tile, then the full-screen views from the widget's built-in demo data.
+wait = 0; demo = true; watch = ["octodeck/lab", "cli/cli", "Djoystick/openrouter-free-agents"]; tab = "deck"; selRepo = ""; rsec = "overview"; isect = "notif"; q = ""; hudTheme = 2
+screen = true
+tab = "inbox"; isect = "notif"
+isect = "reviews"
+isect = "mine"
+isect = "issues"
+tab = "repos"; q = ""
+selRepo = "octodeck/lab"; rsec = "overview"
+rsec = "prs"
+rsec = "issues"
+rsec = "actions"
+rsec = "releases"
+detailKind = "pr"; detailRepo = "octodeck/lab"; detailNum = 14; dtab = "overview"; dfile = ""
+dtab = "files"; dfile = ""
+dtab = "files"; dfile = "src/ui/Heatmap.tsx"
+dtab = "checks"; dfile = ""
+dtab = "commits"
+dtab = "threads"
+sheet = "comment"; ctxRepo = "octodeck/lab"; ctxNum = 14; ctxKind = "thread"; ctxThread = "PRRT_demo_thread_1"; ctxLabel = "src/ui/Heatmap.tsx:42"; draft = ""
+sheet = ""; ctxKind = ""; ctxThread = ""; ctxLabel = ""; draft = ""; dtab = "overview"; dfile = ""
+detailKind = ""; detailRepo = ""; detailNum = 0; selRepo = ""; tab = "you"
+tab = "settings"
+tab = "repos"; sheet = "repo"; draft = "octodeck"; draft2 = "GitHub command deck for the launcher"; ctxRepo = ""; confirm = ""; confirmLabel = ""
+sheet = "comment"; ctxRepo = "octodeck/lab"; ctxNum = 14; ctxLabel = "Add heatmap month labels"; ctxKind = ""; ctxThread = ""; draft = ""
+sheet = ""; confirm = "merge:octodeck/lab:14"; confirmLabel = "Merge octodeck/lab\u002314"
+confirm = ""; confirmLabel = ""; selRepo = ""; tab = "deck"; hudTheme = 1
+hudTheme = 2
