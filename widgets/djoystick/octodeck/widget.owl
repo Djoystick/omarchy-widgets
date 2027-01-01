@@ -1,9 +1,9 @@
 widget "octodeck" {
-  meta { owl: 24; description: "GitHub control deck: inbox, review requests, repositories, Actions and profile on a home tile and full screen"; version: "0.4.2"; license: "MIT"; category: "dev" }
+  meta { owl: 24; description: "GitHub control deck: inbox, review requests, repositories, Actions and profile on a home tile and full screen"; version: "0.4.3"; license: "MIT"; category: "dev" }
   size: 6x3
   minSize: 3x2
   background: hudTheme == 1 ? #f2ece0 : hudTheme == 2 ? #060405 : transparent
-  fps: (modes ?? {}).saver == true ? 10 : 20
+  fps: (modes ?? {}).saver == true ? 10 : tipCopied != "" ? 24 : 20
   requires { pacman: ["github-cli", "jq"] }
 
   strings {
@@ -87,7 +87,7 @@ widget "octodeck" {
       account: "Account"; settingsAuth: "GitHub sign-in"; addScopes: "Add notifications & profile scopes"
       scopesHint: "Bio and status edits need the user scope; notifications work best with notifications. Opens gh auth refresh in a terminal."
       refreshNow: "Refresh data"; openNotifs: "Open notifications on GitHub"; signInAgain: "Sign in or switch account"; signOut: "Sign out of gh"
-      about: "About"; aboutBody: "octodeck 0.4.1 · MIT · GitHub control deck widget built with OWL"; rateLimit: "API quota"
+      about: "About"; aboutBody: "octodeck 0.4.3 · MIT · GitHub control deck widget built with OWL"; rateLimit: "API quota"
       tileKicker: "GITHUB OPS // CONTROL"; tileLive: "FEED LIVE"; tileCache: "CACHE"; tileNoLink: "NO LINK"; tileSyncing: "SYNCING"
       tileConnectHint: "TAP TO CONNECT GITHUB"; tileSyncHint: "READING GITHUB…"; tilePinHint: "PIN REPOS IN THE DECK"
       themeStd: "STD"; themePaper: "PAPER"; themeAmber: "AMBER"
@@ -177,7 +177,7 @@ widget "octodeck" {
       account: "Аккаунт"; settingsAuth: "Вход в GitHub"; addScopes: "Добавить права notifications и profile"
       scopesHint: "Для био и статуса нужен scope user, для уведомлений — notifications. Откроет gh auth refresh в терминале."
       refreshNow: "Обновить данные"; openNotifs: "Уведомления на GitHub"; signInAgain: "Войти или сменить аккаунт"; signOut: "Выйти из gh"
-      about: "О виджете"; aboutBody: "octodeck 0.4.1 · MIT · GitHub-пульт-виджет на OWL"; rateLimit: "Лимит API"
+      about: "О виджете"; aboutBody: "octodeck 0.4.3 · MIT · GitHub-пульт-виджет на OWL"; rateLimit: "Лимит API"
       tileKicker: "GITHUB OPS // КОНТРОЛЬ"; tileLive: "ПОТОК"; tileCache: "КЭШ"; tileNoLink: "НЕТ СВЯЗИ"; tileSyncing: "СИНХРОНИЗАЦИЯ"
       tileConnectHint: "НАЖМИТЕ, ЧТОБЫ ПОДКЛЮЧИТЬ GITHUB"; tileSyncHint: "ЧИТАЕМ GITHUB…"; tilePinHint: "ЗАКРЕПИТЕ РЕПО В ДЕКЕ"
       themeStd: "СТД"; themePaper: "БУМАГА"; themeAmber: "ЯНТАРЬ"
@@ -228,9 +228,18 @@ widget "octodeck" {
   state hudTheme = 0 persist
   state pressKey = ""
   state spin = 0
+  state tipCopied = ""
+  state tipAt = 0
+  state spinTron = 0
+  state spinEth = 0
+
+  at tipAt {
+    tipCopied = ""
+    tipAt = 0
+  }
 
   source modes = android.modes
-  source now = clock every 1m
+  source now = clock every 1s
   source dash = cmd("bash -s -- <<'OCTO_DASH'\n" + """
 set -u
 umask 077
@@ -902,11 +911,6 @@ jq -n --argjson ts "$now_ts" --arg repo "$R" --arg kind "$K" --argjson num "$N" 
       let k = size / 24
       let lw = 2 * k
       scale(k, k, 0, 0) {
-        if kind == "home" {
-          path([[3,11],[12,4],[21,11]], stroke: tint, width: lw, cap: round)
-          path([[5.5,10.5],[5.5,20],[18.5,20],[18.5,10.5]], stroke: tint, width: lw, cap: round)
-          line(10, 20, 10, 15.5, stroke: tint, width: lw, cap: round)
-        }
         if kind == "inbox" {
           path([[3,13],[7,5.5],[17,5.5],[21,13],[21,19.5],[3,19.5]], closed: true, stroke: tint, width: lw, cap: round)
           path([[3,13],[8,13],[10,16],[14,16],[16,13],[21,13]], stroke: tint, width: lw, cap: round)
@@ -916,10 +920,6 @@ jq -n --argjson ts "$now_ts" --arg repo "$R" --arg kind "$K" --argjson num "$N" 
           line(8.5, 3, 8.5, 21, stroke: tint, width: lw)
           line(11.5, 8, 17, 8, stroke: tint, width: lw, cap: round)
           line(11.5, 12, 17, 12, stroke: tint, width: lw, cap: round)
-        }
-        if kind == "user" {
-          circle(12, 8, 4, stroke: tint, width: lw)
-          path([[4,21],[5,17.5],[8,14.5],[16,14.5],[19,17.5],[20,21]], stroke: tint, width: lw, cap: round)
         }
         if kind == "navDeck" {
           let f = on ? tint : alpha(tint, 0.16)
@@ -976,14 +976,6 @@ jq -n --argjson ts "$now_ts" --arg repo "$R" --arg kind "$K" --argjson num "$N" 
           circle(12, 12, 9, stroke: tint, width: lw)
           circle(12, 12, 2.4, fill: tint)
         }
-        if kind == "star" {
-          path([[12,3],[14.8,8.8],[21.2,9.7],[16.6,14.2],[17.7,20.6],[12,17.5],[6.3,20.6],[7.4,14.2],[2.8,9.7],[9.2,8.8]], closed: true, fill: on ? tint : uiBg, stroke: tint, width: lw, cap: round)
-        }
-        if kind == "comment" {
-          path([[4,5],[20,5],[20,15],[10.5,15],[6,20],[6,15],[4,15]], closed: true, stroke: tint, width: lw, cap: round)
-          line(8, 9, 16, 9, stroke: tint, width: lw, cap: round)
-          line(8, 12, 13, 12, stroke: tint, width: lw, cap: round)
-        }
         if kind == "tag" {
           path([[3,3],[11,3],[21,13],[13,21],[3,11]], closed: true, stroke: tint, width: lw, cap: round)
           circle(8, 8, 1.8, fill: tint)
@@ -1001,30 +993,6 @@ jq -n --argjson ts "$now_ts" --arg repo "$R" --arg kind "$K" --argjson num "$N" 
         }
         if kind == "back" {
           path([[15,5],[8,12],[15,19]], stroke: tint, width: lw, cap: round)
-        }
-        if kind == "chevron" {
-          path([[9,5],[16,12],[9,19]], stroke: tint, width: lw, cap: round)
-        }
-        if kind == "external" {
-          path([[13,5],[19,5],[19,11]], stroke: tint, width: lw, cap: round)
-          line(19, 5, 10, 14, stroke: tint, width: lw, cap: round)
-          path([[8,7],[5,7],[5,19],[17,19],[17,16]], stroke: tint, width: lw, cap: round)
-        }
-        if kind == "plus" {
-          line(12, 5, 12, 19, stroke: tint, width: lw, cap: round)
-          line(5, 12, 19, 12, stroke: tint, width: lw, cap: round)
-        }
-        if kind == "edit" {
-          path([[4,20],[5.2,14.5],[15,4.7],[19.3,9],[9.5,18.8],[4,20]], closed: true, stroke: tint, width: lw, cap: round)
-          line(13, 6.7, 17.3, 11, stroke: tint, width: lw, cap: round)
-        }
-        if kind == "copy" {
-          rect(8, 8, 12, 12, stroke: tint, width: lw, radius: 2)
-          path([[16,8],[16,5],[5,5],[5,16],[8,16]], stroke: tint, width: lw, cap: round)
-        }
-        if kind == "lock" {
-          rect(5, 11, 14, 10, stroke: tint, width: lw, radius: 2)
-          path([[8,11],[8,7.5],[10,5],[14,5],[16,7.5],[16,11]], stroke: tint, width: lw, cap: round)
         }
         if kind == "terminal" {
           rect(3, 5, 18, 14, stroke: tint, width: lw, radius: 2)
@@ -2239,6 +2207,95 @@ jq -n --argjson ts "$now_ts" --arg repo "$R" --arg kind "$K" --argjson num "$N" 
     }
   }
 
+  component TipPlaque(label = "Buy me a coffee", typeface = "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf", tronWallet = "TQ7QuD4Lz2ywd7jPu9o27FKhtPMqjtyfjM", ethWallet = "0x496520f5Cb9A8B974BE944e5D392233cF7299e73") {
+    Row {
+      fill: width
+      align: center
+      gap: 6
+      Box {
+        weight: 1
+        height: 40
+        align: center
+        radius: 20
+        clip: true
+        border: 1
+        borderColor: mix(uiLine, uiAccent, 0.30 + 0.22 * (0.5 + 0.5 * sin(time * 1.4)))
+        background: linear(0, 0, 1, 0, [mix(uiCard, uiAccent, 0.10 + 0.06 * (0.5 + 0.5 * sin(time * 1.4))), uiCard])
+        Text {
+          text: upper(label)
+          fill: width
+          padding: [8, 0]
+          align: center
+          font: typeface
+          fontWeight: 800
+          fontSize: 17
+          letterSpacing: 1.4
+          color: uiAccent
+          maxLines: 1
+        }
+      }
+      Box {
+        width: 40
+        height: 40
+        radius: 20
+        clip: true
+        align: center
+        background: mix(uiCard, #ef0027, tipCopied == "tron" ? 0.26 : 0.12)
+        border: 1
+        borderColor: alpha(#ef0027, tipCopied == "tron" ? 0.95 : 0.55)
+        onTap: {
+          tipCopied = "tron"
+          tipAt = (now ?? 0) + 2
+          spinTron = spinTron + 1
+          copy(tronWallet)
+          haptic("light")
+        }
+        Canvas {
+          width: 32
+          height: 32
+          rotation: spinTron * 360
+          animate rotation: tween(680ms, "out")
+          circle(16, 16, 15.7, fill: #ef0027)
+          path([[21.932, 9.913], [7.5, 7.257], [15.095, 26.369], [25.678, 13.475]], closed: true, fill: #ffffff)
+          path([[21.7, 11.083], [23.908, 13.182], [17.87, 14.275]], closed: true, fill: #ef0027)
+          path([[16.558, 14.056], [10.194, 8.778], [20.596, 10.692]], closed: true, fill: #ef0027)
+          path([[16.105, 14.99], [15.067, 23.57], [9.472, 9.487]], closed: true, fill: #ef0027)
+          path([[17.065, 15.445], [23.752, 14.235], [16.082, 23.578]], closed: true, fill: #ef0027)
+        }
+      }
+      Box {
+        width: 40
+        height: 40
+        radius: 20
+        clip: true
+        align: center
+        background: mix(uiCard, #627eea, tipCopied == "eth" ? 0.26 : 0.12)
+        border: 1
+        borderColor: alpha(#627eea, tipCopied == "eth" ? 0.95 : 0.55)
+        onTap: {
+          tipCopied = "eth"
+          tipAt = (now ?? 0) + 2
+          spinEth = spinEth + 1
+          copy(ethWallet)
+          haptic("light")
+        }
+        Canvas {
+          width: 32
+          height: 32
+          rotation: spinEth * 360
+          animate rotation: tween(680ms, "out")
+          circle(16, 16, 15.7, fill: #627eea)
+          path([[16.498, 4], [16.498, 12.87], [23.995, 16.22]], closed: true, fill: alpha(#ffffff, 0.62))
+          path([[16.498, 4], [9, 16.22], [16.498, 12.87]], closed: true, fill: #ffffff)
+          path([[16.498, 21.968], [16.498, 27.995], [24, 17.616]], closed: true, fill: alpha(#ffffff, 0.62))
+          path([[16.498, 27.995], [16.498, 21.967], [9, 17.616]], closed: true, fill: #ffffff)
+          path([[16.498, 20.573], [23.995, 16.22], [16.498, 12.872]], closed: true, fill: alpha(#ffffff, 0.22))
+          path([[9, 16.22], [16.498, 20.573], [16.498, 12.872]], closed: true, fill: alpha(#ffffff, 0.62))
+        }
+      }
+    }
+  }
+
   component SettingsView() {
     Column {
       fill: true
@@ -2326,6 +2383,7 @@ jq -n --argjson ts "$now_ts" --arg repo "$R" --arg kind "$K" --argjson num "$N" 
         radius: 4 * corners
         SectionHead { titleText: upper(str.about) }
         Text { text: str.aboutBody; fontSize: 11; color: uiMuted }
+        TipPlaque {}
       }
       Column {
         fill: width
